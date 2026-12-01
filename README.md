@@ -1,5 +1,5 @@
 # Documentação da Estruturação da Plataforma de Divulgação de Eventos
-Sistema de Descoberta, Divulgação e Organização de Eventos
+Sistema de Descoberta, Divulgação e Organização de Eventos  
 **Padrão de referência:** ISO/IEC/IEEE 29148:2018  
 **Versão:** 1.0.5  
 **Data:** 2026-11-24  
