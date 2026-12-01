@@ -404,7 +404,7 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | numero | Número do endereço. |
 | complemento | Complemento do endereço. |
 
-### **InformacoesDia**  
+#### **InformacoesDia**  
 | **Atributo** | **Descrição** |   
 | --- | --- |
 | id | Identificador da programação. |  
@@ -425,7 +425,7 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | beneficios | Benefícios associados ao ingresso. | 
 | linkCompra | Link externo de compra ou inscrição, quando aplicável. | 
 
-### DadosContato 
+#### **DadosContato** 
 | **Atributo** | **Descrição** |
 | --- | --- |
 | id | Identificador das informações de contato.
@@ -434,7 +434,7 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | redesSociais | Informações sobre redes sociais.
 | site | Site oficial, quando aplicável.
 
-**IdentidadeVisual**
+#### **IdentidadeVisual**
 | Atributo | Descrição
 | --- | --- 
 | id | Identificador da identidade visual.
@@ -444,7 +444,7 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | corDestaque | Cor de destaque.
 | usarIdentidadePadrao | Indica a utilização da identidade visual padrão da plataforma.
 
-**EventoSalvo**
+#### **EventoSalvo**
 |Atributo | Descrição
 | --- | --- 
 | id | Identificador do registro.
@@ -452,8 +452,9 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | evento_id | Referência ao evento.
 | dataSalvamento | Data em que o evento foi salvo.
 
-**Notificacao**
-| Atributo | Descrição
+#### **Notificacao**
+| Atributo | Descrição  
+| --- | --- 
 | id | Identificador da notificação.
 | usuario_id | Referência ao usuário destinatário.
 | evento_id | Referência ao evento relacionado.
@@ -461,14 +462,14 @@ A estrutura será organizada de forma relacional, permitindo a integração entr
 | dataCriacao | Data e hora da criação.
 | lida | Indica se a notificação foi lida.
 
-**Tematica**
+#### **Tematica**
 | Atributo | Descrição
 | --- | --- 
 | id | Identificador da temática.
 | nome | Nome da categoria.
 | descricao | Descrição da temática.
 
-**PreferenciaUsuario**
+#### **PreferenciaUsuario**
 | Atributo | Descrição
 | --- | --- 
 | id | Identificador da preferência.
@@ -524,60 +525,26 @@ Os requisitos não funcionais descrevem características de qualidade, desempenh
 
 
 ## 5. Regras de Negócio (RN)
-ID
-Regra de Negócio
-Descrição
-RN-01
-Diferenciação de Contas
-O sistema deverá diferenciar usuários comuns e produtores, disponibilizando funcionalidades de acordo com o perfil cadastrado.
-RN-02
-Responsabilidade pelos Eventos
-O produtor será responsável pelas informações cadastradas e pela atualização de seus eventos.
-RN-03
-Gerenciamento de Eventos
-Um produtor poderá editar ou despublicar somente eventos de sua responsabilidade.
-RN-04
-Publicação
-Eventos publicados deverão estar disponíveis para consulta pelos usuários, conforme os filtros e categorias da plataforma.
-RN-05
-Eventos Salvos
-Um usuário poderá salvar eventos para acompanhamento e deverá ter acesso à sua própria lista de eventos salvos.
-RN-06
-Notificações de Alteração
-Alterações relevantes em eventos salvos deverão gerar avisos aos usuários que acompanham esses eventos.
-RN-07
-Compra e Inscrição
-A plataforma não realizará pagamentos ou vendas diretamente. A compra ou inscrição deverá ocorrer por meio de links externos disponibilizados pelo produtor, quando aplicável.
-RN-08
-Informações de Ingressos
-Os produtores serão responsáveis por informar corretamente os tipos, valores, requisitos, benefícios e links relacionados aos ingressos.
-RN-09
-Identidade Visual
-O produtor poderá utilizar a identidade visual padrão da plataforma ou personalizar sua apresentação utilizando os elementos disponibilizados.
-RN-10
-Identidade Visual Padrão
-Caso o produtor não personalize sua identidade visual, será utilizada a apresentação padrão da plataforma.
-RN-11
-ONGs
-ONGs poderão divulgar suas informações, ações e eventos conforme as funcionalidades disponibilizadas.
-RN-12
-Preferências
-As preferências selecionadas pelos usuários poderão ser utilizadas para organizar e filtrar os eventos apresentados.
-RN-13
-Filtros
-Os filtros deverão apresentar resultados compatíveis com as características selecionadas pelo usuário.
-RN-14
-Classificação Indicativa
-A classificação indicativa informada pelo produtor deverá ser apresentada na página do evento para consulta dos usuários.
-RN-15
-Localização
-Os produtores deverão informar os dados de localização necessários para que os usuários identifiquem onde o evento ocorrerá.
-RN-16
-Estacionamento
-As informações sobre estacionamento e valores, quando existentes, deverão ser informadas pelo produtor e exibidas na página do evento.
-RN-17
-Cancelamento ou Despublicação
-Caso um evento seja despublicado ou cancelado, sua disponibilidade para os usuários deverá ser atualizada e os usuários que o acompanham deverão ser notificados, conforme a funcionalidade de notificações.
+
+| ID | Regra de Negócio | Descrição
+| --- | --- | --- 
+| RN-01 | Diferenciação de Contas | O sistema deverá diferenciar usuários comuns e produtores, disponibilizando funcionalidades de acordo com o perfil cadastrado.
+| RN-02 | Responsabilidade pelos Eventos | O produtor será responsável pelas informações cadastradas e pela atualização de seus eventos.
+| RN-03 | Gerenciamento de Eventos | Um produtor poderá editar ou despublicar somente eventos de sua responsabilidade.
+| RN-04 | Publicação | Eventos publicados deverão estar disponíveis para consulta pelos usuários, conforme os filtros e categorias da plataforma.
+| RN-05 | Eventos Salvos | Um usuário poderá salvar eventos para acompanhamento e deverá ter acesso à sua própria lista de eventos salvos.
+| RN-06 | Notificações de Alteração | Alterações relevantes em eventos salvos deverão gerar avisos aos usuários que acompanham esses eventos.
+| RN-07 | Compra e Inscrição | A plataforma não realizará pagamentos ou vendas diretamente. A compra ou inscrição deverá ocorrer por meio de links externos disponibilizados pelo produtor, quando aplicável.
+| RN-08 | Informações de Ingressos | Os produtores serão responsáveis por informar corretamente os tipos, valores, requisitos, benefícios e links relacionados aos ingressos.
+| RN-09 | Identidade Visual | O produtor poderá utilizar a identidade visual padrão da plataforma ou personalizar sua apresentação utilizando os elementos disponibilizados.
+| RN-10 | Identidade Visual Padrão | Caso o produtor não personalize sua identidade visual, será utilizada a apresentação padrão da plataforma.
+| RN-11 | ONGs | ONGs poderão divulgar suas informações, ações e eventos conforme as funcionalidades disponibilizadas.
+| RN-12 | Preferências | As preferências selecionadas pelos usuários poderão ser utilizadas para organizar e filtrar os eventos apresentados.
+| RN-13 | Filtros | Os filtros deverão apresentar resultados compatíveis com as características selecionadas pelo usuário.
+| RN-14 | Classificação Indicativa | A classificação indicativa informada pelo produtor deverá ser apresentada na página do evento para consulta dos usuários.
+| RN-15 | Localização | Os produtores deverão informar os dados de localização necessários para que os usuários identifiquem onde o evento ocorrerá.
+| RN-16 | Estacionamento | As informações sobre estacionamento e valores, quando existentes, deverão ser informadas pelo produtor e exibidas na página do evento.
+| RN-17 | Cancelamento ou Despublicação | Caso um evento seja despublicado ou cancelado, sua disponibilidade para os usuários deverá ser atualizada e os usuários que o acompanham deverão ser notificados, conforme a funcionalidade de notificações.
 
 
 ## 6. Modelos do Sistema (Diagramas)
@@ -637,6 +604,8 @@ O diagrama de casos de uso representa as principais funcionalidades disponíveis
 
 ### 6.2 Diagrama de Sequência
 Fluxo de Cadastro e Publicação de Evento
+
+```mermaid
 sequenceDiagram
     autonumber
     participant P as Produtor
@@ -657,7 +626,10 @@ sequenceDiagram
     S-->>C: Retorna resultado
     C-->>W: Resposta da requisição
     W-->>P: Confirmação do cadastro
+```
+
 Fluxo de Pesquisa e Filtragem de Eventos
+```mermaid
 sequenceDiagram
     autonumber
     participant U as Usuário
@@ -677,6 +649,8 @@ sequenceDiagram
     S-->>C: Retorna resultados
     C-->>M: Resposta
     M-->>U: Apresenta eventos
+```
+
 ### 6.3 Diagrama de Fluxo Mobile
 O fluxo Mobile representa o acesso dos usuários comuns à plataforma.
 ``` mermaid
