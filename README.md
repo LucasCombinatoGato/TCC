@@ -266,16 +266,7 @@ O banco de dados PostgreSQL estará configurado e disponível para comunicação
 As aplicações Mobile e Web utilizarão o mesmo backend para acessar e modificar os dados.
 As funcionalidades de localização dependerão das informações de endereço fornecidas pelos responsáveis pelos eventos.
 ### 2.7 Instalação e Execução
-Pré-requisitos
-[Preencher após a finalização do desenvolvimento.]
-Instalação
-[Preencher após a finalização do desenvolvimento.]
-Configuração
-[Preencher após a finalização do desenvolvimento.]
-Execução
-[Preencher após a finalização do desenvolvimento.]
-Acesso ao Sistema
-[Preencher após a finalização do desenvolvimento.]
+
 
 ## 3. Organização e Estrutura do Sistema
 ### 3.1 Divisão dos Módulos e Funcionalidades
