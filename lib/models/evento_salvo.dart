@@ -3,11 +3,13 @@ class EventoSalvo {
   final int? id;
   final int idUsuario;
   final int idEvento;
+  final String? dataSalvamento;
 
   EventoSalvo({
     this.id,
     required this.idUsuario,
     required this.idEvento,
+    this.dataSalvamento,
   });
 
   Map<String, dynamic> toJson() {
@@ -15,6 +17,7 @@ class EventoSalvo {
       'id': id,
       'idUsuario': idUsuario,
       'idEvento': idEvento,
+      'dataSalvamento': dataSalvamento,
     };
   }
 
@@ -23,6 +26,7 @@ class EventoSalvo {
       id: json['id'],
       idUsuario: json['idUsuario'] ?? 0,
       idEvento: json['idEvento'] ?? 0,
+      dataSalvamento: json['dataSalvamento'],
     );
   }
 }

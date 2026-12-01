@@ -1,6 +1,6 @@
 class Validators {
   static String? validarCampo(String? valor) {
-    if (valor == null || valor.isEmpty) {
+    if (valor == null || valor.trim().isEmpty) {
       return 'Campo obrigatório';
     }
 
@@ -8,11 +8,16 @@ class Validators {
   }
 
   static String? validarEmail(String? valor) {
-    if (valor == null || valor.isEmpty) {
+    if (valor == null || valor.trim().isEmpty) {
       return 'Informe seu e-mail';
     }
 
-    if (!valor.contains('@') || !valor.contains('.')) {
+    final email = valor.trim();
+
+    if (!email.contains('@') ||
+        !email.contains('.') ||
+        email.startsWith('@') ||
+        email.endsWith('.')) {
       return 'E-mail inválido';
     }
 

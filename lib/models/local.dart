@@ -5,6 +5,8 @@ class Local {
   final String endereco;
   final String cidade;
   final String? estado;
+  final String? bairro;
+  final String? cep;
 
   Local({
     this.id,
@@ -12,6 +14,8 @@ class Local {
     required this.endereco,
     required this.cidade,
     this.estado,
+    this.bairro,
+    this.cep,
   });
 
   Map<String, dynamic> toJson() {
@@ -21,6 +25,8 @@ class Local {
       'endereco': endereco,
       'cidade': cidade,
       'estado': estado,
+      'bairro': bairro,
+      'cep': cep,
     };
   }
 
@@ -31,6 +37,8 @@ class Local {
       endereco: json['endereco'] ?? '',
       cidade: json['cidade'] ?? '',
       estado: json['estado'],
+      bairro: json['bairro'],
+      cep: json['cep'],
     );
   }
 }

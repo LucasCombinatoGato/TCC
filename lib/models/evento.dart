@@ -7,6 +7,11 @@ class Evento {
   final String? data;
   final String? horario;
   final int? idTematica;
+  final int? idLocal;
+  final int? idProdutor;
+  final int? idOng;
+  final String? cidade;
+  final String? estado;
 
   Evento({
     this.id,
@@ -16,6 +21,11 @@ class Evento {
     this.data,
     this.horario,
     this.idTematica,
+    this.idLocal,
+    this.idProdutor,
+    this.idOng,
+    this.cidade,
+    this.estado,
   });
 
   Map<String, dynamic> toJson() {
@@ -27,6 +37,11 @@ class Evento {
       'data': data,
       'horario': horario,
       'idTematica': idTematica,
+      'idLocal': idLocal,
+      'idProdutor': idProdutor,
+      'idOng': idOng,
+      'cidade': cidade,
+      'estado': estado,
     };
   }
 
@@ -39,6 +54,11 @@ class Evento {
       data: json['data'],
       horario: json['horario'],
       idTematica: json['idTematica'],
+      idLocal: json['idLocal'],
+      idProdutor: json['idProdutor'],
+      idOng: json['idOng'],
+      cidade: json['cidade'],
+      estado: json['estado'],
     );
   }
 }
