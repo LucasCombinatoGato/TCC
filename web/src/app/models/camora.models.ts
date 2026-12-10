@@ -112,6 +112,7 @@ export interface EventoRequest {
   estacionamento: boolean;
   valorEstacionamento?: number | null;
   imagemCapaUrl?: string | null;
+  logoCriador?: string | null;
   tipoAmbito?: TipoAmbito;
   status?: StatusEvento;
   tematicaId: number;
@@ -130,6 +131,7 @@ export interface EventoResponse {
   estacionamento: boolean;
   valorEstacionamento: number;
   imagemCapaUrl?: string | null;
+  logoCriador?: string | null;
   tipoAmbito: TipoAmbito;
   status: StatusEvento;
   tematica?: TematicaDTO;

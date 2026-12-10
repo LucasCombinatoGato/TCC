@@ -108,7 +108,7 @@
         <div class="wl-quick-box">
           <label class="checkbox-row">
             <input type="checkbox" [checked]="!identidade.usarIdentidadePadrao" (change)="identidade.usarIdentidadePadrao = !$any($event.target).checked" />
-            Personalizar identidade visual agora (White-Label — também pode ser configurada depois)
+            Personalizar identidade visual agora (também pode ser configurada depois)
           </label>
           @if (!identidade.usarIdentidadePadrao) {
             <div class="form-grid-3">

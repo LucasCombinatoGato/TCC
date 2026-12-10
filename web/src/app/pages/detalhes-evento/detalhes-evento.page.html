@@ -26,7 +26,16 @@
         }
       </div>
 
-      <h1 class="font-display">{{ ev.nome }}</h1>
+      <div class="hero-title-row">
+        @if (ev.logoCriador || ev.identidadeVisual?.logo) {
+          <img
+            [src]="ev.logoCriador || ev.identidadeVisual?.logo"
+            [alt]="ev.organizadorNome || ev.nome"
+            class="creator-event-logo"
+          />
+        }
+        <h1 class="font-display">{{ ev.nome }}</h1>
+      </div>
 
       <div class="hero-meta">
         <span>Início: {{ ev.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</span>

@@ -43,6 +43,7 @@ export class ModalEventoComponent implements OnInit {
   estacionamento = false;
   valorEstacionamento = 0;
   imagemCapaUrl = '';
+  logoCriador = '';
   tipoAmbito: TipoAmbito = 'EVENTO';
   status: StatusEvento = 'PUBLICADO';
   tematicaId: number = 1;
@@ -73,6 +74,7 @@ export class ModalEventoComponent implements OnInit {
       this.estacionamento = e.estacionamento;
       this.valorEstacionamento = Number(e.valorEstacionamento || 0);
       this.imagemCapaUrl = e.imagemCapaUrl || '';
+      this.logoCriador = e.logoCriador || '';
       this.tipoAmbito = e.tipoAmbito;
       this.status = e.status;
       this.tematicaId = e.tematica?.id ?? this.tematicaId;
@@ -128,6 +130,27 @@ export class ModalEventoComponent implements OnInit {
     this.tiposIngresso.splice(idx, 1);
   }
 
+  onLogoUpload(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.toast.error('Selecione um arquivo de imagem válido para a logo.');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.logoCriador = String(reader.result || '');
+      input.value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removerLogo(): void {
+    this.logoCriador = '';
+  }
+
   submit(): void {
     if (!this.nome.trim() || !this.dataInicio || !this.dataFim || !this.tematicaId) {
       this.toast.error('Preencha nome, temática, data de início e data de término.');
@@ -143,6 +166,7 @@ export class ModalEventoComponent implements OnInit {
       estacionamento: this.estacionamento,
       valorEstacionamento: this.estacionamento ? Number(this.valorEstacionamento || 0) : 0,
       imagemCapaUrl: this.imagemCapaUrl.trim() || null,
+      logoCriador: this.logoCriador.trim() || null,
       tipoAmbito: this.tipoAmbito,
       status: this.status,
       tematicaId: Number(this.tematicaId),

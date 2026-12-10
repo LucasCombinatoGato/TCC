@@ -16,6 +16,7 @@ public record EventoResponse(
     boolean estacionamento,
     BigDecimal valorEstacionamento,
     String imagemCapaUrl,
+    String logoCriador,
     TipoAmbito tipoAmbito,
     StatusEvento status,
     TematicaDTO tematica,

@@ -183,6 +183,7 @@ public class MapperService {
                 e.isEstacionamento(),
                 e.getValorEstacionamento(),
                 e.getImagemCapaUrl(),
+                e.getLogoCriador(),
                 e.getTipoAmbito(),
                 e.getStatus(),
                 toTematicaDTO(e.getTematica()),

@@ -275,6 +275,7 @@ public class EventoService {
         evento.setValorEstacionamento(req.estacionamento() && req.valorEstacionamento() != null
                 ? req.valorEstacionamento() : BigDecimal.ZERO);
         evento.setImagemCapaUrl(req.imagemCapaUrl());
+        evento.setLogoCriador(req.logoCriador());
         evento.setTematica(tematicaService.buscarEntidadePorId(req.tematicaId()));
 
         if (req.local() != null) {

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/modal-ong/modal-ong.component.ts"],
+  "sourcesContent": ["\n    .ong-modal { width: min(680px, 100%); }\n    .modal-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: flex-start;\n      padding: 20px 24px;\n      background: linear-gradient(135deg, var(--camora-primary), var(--camora-secondary));\n      color: #fff;\n      border-radius: var(--radius-lg) var(--radius-lg) 0 0;\n      h2 { font-size: 1.9rem; margin-top: 6px; }\n    }\n    .modal-tag { background: var(--camora-accent); color: #fff; }\n    .close-btn {\n      background: rgba(255,255,255,0.18); border: none; color: #fff;\n      width: 34px; height: 34px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;\n    }\n    .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }\n    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }\n  "],
+  "mappings": ";AACI,CAAA;AAAa,SAAA,IAAA,KAAA,EAAA;;AACb,CAAA;AACE,WAAA;AACA,mBAAA;AACA,eAAA;AACA,WAAA,KAAA;AACA;IAAA;MAAA,MAAA;MAAA,IAAA,iBAAA;MAAA,IAAA;AACA,SAAA;AACA,iBAAA,IAAA,aAAA,IAAA,aAAA,EAAA;;AACA,CARF,aAQE;AAAK,aAAA;AAAmB,cAAA;;AAE1B,CAAA;AAAa,cAAA,IAAA;AAAkC,SAAA;;AAC/C,CAAA;AACE,cAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;AAAoC,UAAA;AAAc,SAAA;AAClD,SAAA;AAAa,UAAA;AAAc,iBAAA;AAAoB,aAAA;AAAmB,UAAA;;AAEpE,CAAA;AAAc,WAAA;AAAe,WAAA;AAAe,kBAAA;AAAwB,OAAA;;AACpE,CAAA;AAAgB,WAAA;AAAe,mBAAA;AAA2B,OAAA;AAAW,cAAA;;",
+  "names": []
+}

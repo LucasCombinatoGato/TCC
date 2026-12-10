@@ -18,6 +18,7 @@ public record EventoRequest(
     boolean estacionamento,
     BigDecimal valorEstacionamento,
     String imagemCapaUrl,
+    String logoCriador,
     TipoAmbito tipoAmbito,
     StatusEvento status,
     @NotNull(message = "Temática é obrigatória") Long tematicaId,

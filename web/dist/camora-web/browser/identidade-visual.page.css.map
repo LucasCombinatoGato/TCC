@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/identidade-visual/identidade-visual.page.scss"],
+  "sourcesContent": [".wl-hero {\r\n  background: linear-gradient(135deg, var(--camora-primary), var(--camora-secondary));\r\n  color: #fff;\r\n  padding: 40px 0;\r\n  border-bottom: 4px solid var(--camora-accent);\r\n\r\n  h1 { font-size: 2.7rem; margin: 8px 0 6px; }\r\n  p { margin: 0; opacity: 0.9; }\r\n}\r\n\r\n.hero-tag {\r\n  background: var(--camora-accent);\r\n  color: #fff;\r\n}\r\n\r\n.hero-flex {\r\n  display: flex;\r\n  justify-content: space-between;\r\n  align-items: center;\r\n  gap: 16px;\r\n  flex-wrap: wrap;\r\n}\r\n\r\n.wl-body {\r\n  margin-top: 28px;\r\n}\r\n\r\n.wl-card {\r\n  padding: 28px;\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE;IAAA;MAAA,MAAA;MAAA,IAAA,iBAAA;MAAA,IAAA;AACA,SAAA;AACA,WAAA,KAAA;AACA,iBAAA,IAAA,MAAA,IAAA;;AAEA,CANF,QAME;AAAK,aAAA;AAAmB,UAAA,IAAA,EAAA;;AACxB,CAPF,QAOE;AAAI,UAAA;AAAW,WAAA;;AAGjB,CAAA;AACE,cAAA,IAAA;AACA,SAAA;;AAGF,CAAA;AACE,WAAA;AACA,mBAAA;AACA,eAAA;AACA,OAAA;AACA,aAAA;;AAGF,CAAA;AACE,cAAA;;AAGF,CAAA;AACE,WAAA;;",
+  "names": []
+}

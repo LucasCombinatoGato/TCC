@@ -38,6 +38,9 @@ public class Evento {
     @Column(name = "imagem_capa_url", columnDefinition = "TEXT")
     private String imagemCapaUrl;
 
+    @Column(name = "logo_criador", columnDefinition = "TEXT")
+    private String logoCriador;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_ambito", nullable = false, length = 20)
     private TipoAmbito tipoAmbito = TipoAmbito.EVENTO;
@@ -116,6 +119,9 @@ public class Evento {
 
     public String getImagemCapaUrl() { return imagemCapaUrl; }
     public void setImagemCapaUrl(String imagemCapaUrl) { this.imagemCapaUrl = imagemCapaUrl; }
+
+    public String getLogoCriador() { return logoCriador; }
+    public void setLogoCriador(String logoCriador) { this.logoCriador = logoCriador; }
 
     public TipoAmbito getTipoAmbito() { return tipoAmbito; }
     public void setTipoAmbito(TipoAmbito tipoAmbito) { this.tipoAmbito = tipoAmbito; }

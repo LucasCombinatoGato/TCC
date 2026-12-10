@@ -53,7 +53,15 @@
     <div class="projects-list">
       @for (ev of eventos(); track ev.id) {
         <article class="project-row surface-card">
-          <div class="project-info">
+          <div class="project-main">
+            @if (ev.logoCriador || ev.identidadeVisual?.logo) {
+              <img
+                [src]="ev.logoCriador || ev.identidadeVisual?.logo"
+                [alt]="ev.nome"
+                class="project-creator-logo"
+              />
+            }
+            <div class="project-info">
             <div class="badges-line">
               <span class="badge status-badge" [class]="'status-' + ev.status.toLowerCase()">{{ ev.status }}</span>
               <span class="badge type-badge">{{ ev.tipoAmbito === 'ACAO_SOCIAL' ? 'Ação Social' : 'Evento' }}</span>
@@ -72,6 +80,7 @@
               {{ ev.dataInicio | date: 'dd/MM/yyyy HH:mm' }} &bull;
               {{ ev.local?.cidade || 'Cidade não informada' }}{{ ev.local?.uf ? ' / ' + ev.local?.uf : '' }}
             </p>
+            </div>
           </div>
 
           <div class="project-actions">

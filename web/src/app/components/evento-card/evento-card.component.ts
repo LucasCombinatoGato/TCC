@@ -15,6 +15,10 @@ export class EventoCardComponent {
   @Input() showSaveButton = false;
   @Output() toggleSalvar = new EventEmitter<EventoResponse>();
 
+  get creatorLogo(): string | null {
+    return this.evento.logoCriador || this.evento.identidadeVisual?.logo || null;
+  }
+
   get accentColor(): string {
     return this.evento.tematica?.corHex || this.evento.identidadeVisual?.corDestaque || '#FF930A';
   }

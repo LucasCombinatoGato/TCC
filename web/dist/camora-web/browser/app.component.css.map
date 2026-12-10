@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/app.component.ts"],
+  "sourcesContent": ["\n    .main-shell {\n      min-height: calc(100vh - 280px);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,cAAA,KAAA,MAAA,EAAA;;",
+  "names": []
+}

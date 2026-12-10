@@ -6,8 +6,28 @@
 
   h1 {
     font-size: clamp(2.2rem, 4.5vw, 3.6rem);
-    margin: 14px 0 12px;
+    margin: 0;
   }
+}
+
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 12px;
+  flex-wrap: wrap;
+}
+
+.creator-event-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
 }
 
 .hero-badges {

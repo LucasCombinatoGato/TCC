@@ -96,6 +96,48 @@
       </section>
 
       <section class="form-section">
+        <h3>Logo do Criador (opcional)</h3>
+        <p class="section-hint">
+          Adicione a logo da sua marca, produtora ou ONG para exibição neste evento, sem alterar a logo principal da Camora.
+        </p>
+
+        <div class="creator-logo-area">
+          <div class="creator-logo-preview">
+            @if (logoCriador) {
+              <img [src]="logoCriador" alt="Prévia da logo do criador" />
+            } @else {
+              <span>Sem logo</span>
+            }
+          </div>
+
+          <div class="creator-logo-controls">
+            <div class="form-group">
+              <label for="logoCriadorUrl">URL da Logo ou envio de imagem</label>
+              <input
+                id="logoCriadorUrl"
+                type="text"
+                [(ngModel)]="logoCriador"
+                name="logoCriador"
+                placeholder="https://exemplo.com/sua-logo.png"
+              />
+            </div>
+
+            <div class="creator-logo-actions">
+              <label class="btn btn-outline btn-sm upload-label">
+                Enviar imagem
+                <input type="file" accept="image/*" (change)="onLogoUpload($event)" hidden />
+              </label>
+              @if (logoCriador) {
+                <button type="button" class="btn btn-danger btn-sm" (click)="removerLogo()">
+                  Remover logo
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
         <h3>Localização do Evento</h3>
         <div class="form-grid-3">
           <div class="form-group">

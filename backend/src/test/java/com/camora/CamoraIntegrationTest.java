@@ -70,6 +70,7 @@ class CamoraIntegrationTest {
                 false,
                 BigDecimal.ZERO,
                 null,
+                "https://exemplo.com/logo-criador.png",
                 TipoAmbito.EVENTO,
                 StatusEvento.RASCUNHO,
                 1L,
@@ -84,6 +85,7 @@ class CamoraIntegrationTest {
                         .content(objectMapper.writeValueAsString(eventoReq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("RASCUNHO"))
+                .andExpect(jsonPath("$.logoCriador").value("https://exemplo.com/logo-criador.png"))
                 .andReturn();
 
         EventoResponse criado = objectMapper.readValue(evtRes.getResponse().getContentAsString(), EventoResponse.class);

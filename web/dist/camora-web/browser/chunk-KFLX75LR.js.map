@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/services/tematica.service.ts"],
+  "sourcesContent": ["import { Injectable } from '@angular/core';\r\nimport { HttpClient } from '@angular/common/http';\r\nimport { Observable } from 'rxjs';\r\nimport { environment } from '../../environments/environment';\r\nimport { TematicaDTO } from '../models/camora.models';\r\n\r\n@Injectable({ providedIn: 'root' })\r\nexport class TematicaService {\r\n  private readonly baseUrl = `${environment.apiUrl}/tematicas`;\r\n\r\n  constructor(private http: HttpClient) {}\r\n\r\n  listarTodas(): Observable<TematicaDTO[]> {\r\n    return this.http.get<TematicaDTO[]>(this.baseUrl);\r\n  }\r\n}\r\n"],
+  "mappings": ";;;;;;;;;;AAOM,IAAO,kBAAP,MAAO,iBAAe;EAGN;EAFH,UAAU,GAAG,YAAY,MAAM;EAEhD,YAAoB,MAAgB;AAAhB,SAAA,OAAA;EAAmB;EAEvC,cAAW;AACT,WAAO,KAAK,KAAK,IAAmB,KAAK,OAAO;EAClD;;qCAPW,kBAAe,mBAAA,UAAA,CAAA;EAAA;4EAAf,kBAAe,SAAf,iBAAe,WAAA,YADF,OAAM,CAAA;;;sEACnB,iBAAe,CAAA;UAD3B;WAAW,EAAE,YAAY,OAAM,CAAE;;;",
+  "names": []
+}
