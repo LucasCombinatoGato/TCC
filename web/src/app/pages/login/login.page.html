@@ -1,9 +1,8 @@
 <section class="auth-shell container">
   <div class="auth-card surface-card">
     <div class="auth-brand">
-      <img src="assets/camora-chameleon.svg" alt="Mascote Camora" width="60" height="60" />
+      <img src="assets/camorasemfundo.png" alt="Mascote Camora" width="60" height="60" />
       <div>
-        <span class="badge auth-tag">Acesso à Plataforma</span>
         <h1 class="font-display">Entrar na Camora</h1>
       </div>
     </div>
@@ -14,7 +13,7 @@
         <select id="tipoPerfil" [(ngModel)]="tipoPerfil" name="tipoPerfil">
           <option value="">Detectar automaticamente pelo e-mail</option>
           <option value="ROLE_PRODUCER">Produtor de Eventos</option>
-          <option value="ROLE_ONG">ONG / Organização Social</option>
+          <option value="ROLE_ONG">ONG</option>
           <option value="ROLE_USER">Usuário Explorador</option>
         </select>
       </div>
@@ -35,7 +34,7 @@
     </form>
 
     <div class="demo-box">
-      <p><strong>Contas de demonstração (perfil local dev):</strong></p>
+      <p><strong>Contas de demonstração:</strong></p>
       <div class="demo-buttons">
         <button type="button" class="btn btn-outline btn-sm" (click)="preencherDemo('produtor@camora.com', 'ROLE_PRODUCER')">
           Produtor Demo

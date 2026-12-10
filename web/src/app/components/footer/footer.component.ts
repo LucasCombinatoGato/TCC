@@ -29,7 +29,7 @@ import { RouterLink } from '@angular/router';
         <div class="footer-col">
           <h4>Organizadores</h4>
           <a routerLink="/area-criador">Área do Criador</a>
-          <a routerLink="/identidade-visual">Identidade White-Label</a>
+          <a routerLink="/identidade-visual">Identidade Visual</a>
           <a routerLink="/perfil-produtor">Perfil da Organização</a>
         </div>
       </div>
