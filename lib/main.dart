@@ -1,6 +1,9 @@
+
 import 'package:flutter/material.dart';
+
 import 'utils/constants.dart';
 import 'utils/app_routes.dart';
+
 import 'screens/login_screen.dart';
 import 'screens/cadastro_screen.dart';
 import 'screens/home_screen.dart';
@@ -10,6 +13,7 @@ import 'screens/detalhes_evento_screen.dart';
 import 'screens/eventos_salvos_screen.dart';
 import 'screens/perfil_screen.dart';
 import 'screens/notificacoes_screen.dart';
+
 import 'models/evento.dart';
 import 'widgets/bottom_navigation_bar.dart';
 
@@ -24,7 +28,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Plataforma de Eventos',
+      title: 'Camora',
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
@@ -80,14 +84,15 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
+  int _salvosKey = 0;
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       const HomeScreen(),
       const EventosScreen(showBottomNavigation: false),
-      const EventosSalvosScreen(showBottomNavigation: false),
-      const PerfilScreen(showBottomNavigation: false),
+      EventosSalvosScreen(key: ValueKey(_salvosKey)),
+      const PerfilScreen(),
     ];
 
     return Scaffold(
@@ -97,7 +102,15 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: CustomBottomNavigationBar(
         selectedIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        onTap: (index) {
+          setState(() {
+            if (index == 2) {
+              _salvosKey++;
+            }
+
+            _selectedIndex = index;
+          });
+        },
       ),
     );
   }

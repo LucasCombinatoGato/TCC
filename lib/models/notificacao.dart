@@ -5,6 +5,8 @@ class Notificacao {
   final String mensagem;
   final String? data;
   final bool lida;
+  final int? idUsuario;
+  final int? idEvento;
 
   Notificacao({
     this.id,
@@ -12,6 +14,8 @@ class Notificacao {
     required this.mensagem,
     this.data,
     this.lida = false,
+    this.idUsuario,
+    this.idEvento,
   });
 
   Map<String, dynamic> toJson() {
@@ -21,6 +25,8 @@ class Notificacao {
       'mensagem': mensagem,
       'data': data,
       'lida': lida,
+      'idUsuario': idUsuario,
+      'idEvento': idEvento,
     };
   }
 
@@ -31,6 +37,8 @@ class Notificacao {
       mensagem: json['mensagem'] ?? '',
       data: json['data'],
       lida: json['lida'] ?? false,
+      idUsuario: json['idUsuario'],
+      idEvento: json['idEvento'],
     );
   }
 }

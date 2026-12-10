@@ -4,12 +4,14 @@ class Produtor {
   final String nome;
   final String email;
   final String? telefone;
+  final String? descricao;
 
   Produtor({
     this.id,
     required this.nome,
     required this.email,
     this.telefone,
+    this.descricao,
   });
 
   Map<String, dynamic> toJson() {
@@ -18,6 +20,7 @@ class Produtor {
       'nome': nome,
       'email': email,
       'telefone': telefone,
+      'descricao': descricao,
     };
   }
 
@@ -27,6 +30,7 @@ class Produtor {
       nome: json['nome'] ?? '',
       email: json['email'] ?? '',
       telefone: json['telefone'],
+      descricao: json['descricao'],
     );
   }
 }

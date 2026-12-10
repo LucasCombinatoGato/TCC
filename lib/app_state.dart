@@ -71,12 +71,22 @@ class AppState extends ChangeNotifier {
     ),
   ];
 
-  bool cadastrar(String nome, String email, String senha) {
+  bool cadastrar(
+    String nome,
+    String email,
+    String senha, {
+    String estado = '',
+    String cidade = '',
+    String bairro = '',
+  }) {
     final emailNormalizado = email.trim().toLowerCase();
+
     if (nome.trim().isEmpty ||
         emailNormalizado.isEmpty ||
         senha.length < 6 ||
-        usuarios.any((usuario) => usuario.email.toLowerCase() == emailNormalizado)) {
+        usuarios.any(
+          (usuario) => usuario.email.toLowerCase() == emailNormalizado,
+        )) {
       return false;
     }
 
@@ -85,34 +95,59 @@ class AppState extends ChangeNotifier {
       nome: nome.trim(),
       email: emailNormalizado,
       senha: senha,
+      estado: estado,
+      cidade: cidade,
+      bairro: bairro,
     );
+
     usuarios.add(usuario);
     usuarioLogado = usuario;
+
     notifyListeners();
     return true;
   }
 
   bool login(String email, String senha) {
-    final usuario = usuarios.where((item) =>
-        item.email.toLowerCase() == email.trim().toLowerCase() &&
-        item.senha == senha).toList();
-    if (usuario.isEmpty) return false;
-    usuarioLogado = usuario.first;
+    final resultado = usuarios.where(
+      (item) =>
+          item.email.toLowerCase() == email.trim().toLowerCase() &&
+          item.senha == senha,
+    ).toList();
+
+    if (resultado.isEmpty) return false;
+
+    usuarioLogado = resultado.first;
     notifyListeners();
     return true;
   }
 
-  void atualizarUsuario(String nome, String email) {
+  void atualizarUsuario(
+    String nome,
+    String email, {
+    String? estado,
+    String? cidade,
+    String? bairro,
+  }) {
     if (usuarioLogado == null) return;
+
     usuarioLogado = Usuario(
       id: usuarioLogado!.id,
       nome: nome.trim(),
       email: email.trim(),
       senha: usuarioLogado!.senha,
+      estado: estado ?? usuarioLogado!.estado,
+      cidade: cidade ?? usuarioLogado!.cidade,
+      bairro: bairro ?? usuarioLogado!.bairro,
     );
-    final index =
-        usuarios.indexWhere((usuario) => usuario.id == usuarioLogado!.id);
-    if (index >= 0) usuarios[index] = usuarioLogado!;
+
+    final index = usuarios.indexWhere(
+      (usuario) => usuario.id == usuarioLogado!.id,
+    );
+
+    if (index >= 0) {
+      usuarios[index] = usuarioLogado!;
+    }
+
     notifyListeners();
   }
 
@@ -128,6 +163,7 @@ class AppState extends ChangeNotifier {
     } else {
       preferencias.add(idTematica);
     }
+
     notifyListeners();
   }
 
@@ -137,12 +173,42 @@ class AppState extends ChangeNotifier {
     } else {
       eventosSalvos.add(idEvento);
     }
+
     notifyListeners();
+  }
+
+  bool eventoEstaSalvo(int idEvento) {
+    return eventosSalvos.contains(idEvento);
+  }
+
+  List<Evento> get eventosSalvosLista {
+    return eventos.where(
+      (evento) => eventosSalvos.contains(evento.id),
+    ).toList();
+  }
+
+  List<Evento> buscarEventos(String pesquisa) {
+    final termo = pesquisa.toLowerCase().trim();
+
+    if (termo.isEmpty) return eventos;
+
+    return eventos.where((evento) {
+      return evento.nome.toLowerCase().contains(termo) ||
+          evento.descricao.toLowerCase().contains(termo);
+    }).toList();
+  }
+
+  List<Evento> buscarEventosPorTematica(int idTematica) {
+    return eventos.where(
+      (evento) => evento.idTematica == idTematica,
+    ).toList();
   }
 
   void marcarNotificacaoComoLida(int index) {
     if (index < 0 || index >= notificacoes.length) return;
+
     final notificacao = notificacoes[index];
+
     notificacoes[index] = Notificacao(
       id: notificacao.id,
       titulo: notificacao.titulo,
@@ -150,6 +216,23 @@ class AppState extends ChangeNotifier {
       data: notificacao.data,
       lida: true,
     );
+
+    notifyListeners();
+  }
+
+  void marcarTodasNotificacoesComoLidas() {
+    for (int i = 0; i < notificacoes.length; i++) {
+      final notificacao = notificacoes[i];
+
+      notificacoes[i] = Notificacao(
+        id: notificacao.id,
+        titulo: notificacao.titulo,
+        mensagem: notificacao.mensagem,
+        data: notificacao.data,
+        lida: true,
+      );
+    }
+
     notifyListeners();
   }
 }

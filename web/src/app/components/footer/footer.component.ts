@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
       <div class="container footer-grid">
         <div class="footer-brand">
           <div class="brand-row">
-            <img src="assets/camora-chameleon.svg" alt="Mascote Camaleão Camora" width="42" height="42">
+            <img src="assets/camorasemfundo.png" alt="Mascote Camaleão Camora" width="42" height="42">
             <span class="font-display brand-name">CAMORA</span>
           </div>
           <p>
