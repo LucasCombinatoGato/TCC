@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { ThemeService } from '../../services/theme.service';
 import { Role } from '../../models/camora.models';
+import { extractErrorMessage } from '../../utils/http-error.util';
 
 @Component({
   selector: 'app-login-page',
@@ -51,7 +52,7 @@ export class LoginPage {
       },
       error: err => {
         this.loading.set(false);
-        this.toast.error(err?.error?.mensagem || 'E-mail ou senha inválidos.');
+        this.toast.error(extractErrorMessage(err, 'E-mail ou senha inválidos.'));
       }
     });
   }

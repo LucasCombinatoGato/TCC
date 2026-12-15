@@ -4,7 +4,7 @@ import com.camora.model.Role;
 
 public record AuthResponse(
     String token,
-    Long id,
+    Object id,
     String nome,
     String email,
     Role role,

@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EventoSalvoRepository extends JpaRepository<EventoSalvo, Long> {
-    List<EventoSalvo> findByUsuarioIdOrderByDataSalvamentoDesc(Long usuarioId);
+    List<EventoSalvo> findByUsuarioCpfOrderByDataSalvamentoDesc(String usuarioCpf);
     List<EventoSalvo> findByEventoId(Long eventoId);
-    Optional<EventoSalvo> findByUsuarioIdAndEventoId(Long usuarioId, Long eventoId);
-    boolean existsByUsuarioIdAndEventoId(Long usuarioId, Long eventoId);
+    Optional<EventoSalvo> findByUsuarioCpfAndEventoId(String usuarioCpf, Long eventoId);
+    boolean existsByUsuarioCpfAndEventoId(String usuarioCpf, Long eventoId);
     void deleteByEventoId(Long eventoId);
 }

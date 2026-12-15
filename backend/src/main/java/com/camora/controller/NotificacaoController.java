@@ -28,13 +28,13 @@ public class NotificacaoController {
     @GetMapping
     @Operation(summary = "Lista todas as notificações do usuário autenticado")
     public ResponseEntity<List<NotificacaoResponse>> listar(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(notificacaoService.listarPorUsuario(principal.getId()));
+        return ResponseEntity.ok(notificacaoService.listarPorUsuario(principal.getUsuarioCpf()));
     }
 
     @GetMapping("/nao-lidas/count")
     @Operation(summary = "Retorna a quantidade de notificações não lidas")
     public ResponseEntity<Map<String, Long>> contarNaoLidas(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(Map.of("naoLidas", notificacaoService.contarNaoLidas(principal.getId())));
+        return ResponseEntity.ok(Map.of("naoLidas", notificacaoService.contarNaoLidas(principal.getUsuarioCpf())));
     }
 
     @PatchMapping("/{id}/lida")
@@ -42,13 +42,13 @@ public class NotificacaoController {
     public ResponseEntity<NotificacaoResponse> marcarComoLida(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(notificacaoService.marcarComoLida(id, principal.getId()));
+        return ResponseEntity.ok(notificacaoService.marcarComoLida(id, principal.getUsuarioCpf()));
     }
 
     @PatchMapping("/ler-todas")
     @Operation(summary = "Marca todas as notificações do usuário como lidas")
     public ResponseEntity<Void> marcarTodasComoLidas(@AuthenticationPrincipal UserPrincipal principal) {
-        notificacaoService.marcarTodasComoLidas(principal.getId());
+        notificacaoService.marcarTodasComoLidas(principal.getUsuarioCpf());
         return ResponseEntity.noContent().build();
     }
 }

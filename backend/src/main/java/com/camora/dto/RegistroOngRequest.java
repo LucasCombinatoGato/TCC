@@ -1,5 +1,6 @@
 package com.camora.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -9,7 +10,7 @@ public record RegistroOngRequest(
     String descricao,
     @NotBlank(message = "E-mail é obrigatório") @Email(message = "E-mail inválido") String email,
     @NotBlank(message = "Senha é obrigatória") String senha,
-    LocalDTO local,
+    @Valid LocalDTO local,
     DadosContatoDTO dadosContato,
     IdentidadeVisualDTO identidadeVisual
 ) {}

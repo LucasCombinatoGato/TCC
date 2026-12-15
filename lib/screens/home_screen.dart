@@ -159,13 +159,13 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: _HomeCard(
-                    icon: Icons.bookmark_rounded,
-                    titulo: 'Salvos',
+                    icon: Icons.volunteer_activism_rounded,
+                    titulo: 'ONGs',
                     cor: AppColors.pink,
                     onTap: () {
                       Navigator.pushNamed(
                         context,
-                        AppRoutes.eventosSalvos,
+                        AppRoutes.ongs,
                       );
                     },
                   ),
@@ -175,11 +175,14 @@ class HomeScreen extends StatelessWidget {
 
                 Expanded(
                   child: _HomeCard(
-                    icon: Icons.person_rounded,
-                    titulo: 'Perfil',
+                    icon: Icons.bookmark_rounded,
+                    titulo: 'Salvos',
                     cor: AppColors.orangeDark,
                     onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.perfil);
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.eventosSalvos,
+                      );
                     },
                   ),
                 ),
@@ -192,7 +195,7 @@ class HomeScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.orange.withOpacity(0.12),
+                color: AppColors.orange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Row(
@@ -266,7 +269,7 @@ class _HomeCard extends StatelessWidget {
           horizontal: 15,
         ),
         decoration: BoxDecoration(
-          color: cor.withOpacity(0.10),
+          color: cor.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(

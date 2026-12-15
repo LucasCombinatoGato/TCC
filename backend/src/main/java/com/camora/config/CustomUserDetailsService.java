@@ -28,24 +28,24 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return usuarioRepository.findByEmail(email)
-                .map(u -> new UserPrincipal(u.getId(), u.getNome(), u.getEmail(), u.getSenha(), Role.ROLE_USER))
+                .map(u -> UserPrincipal.forUsuario(u.getCpf(), u.getNome(), u.getEmail(), u.getSenha()))
                 .or(() -> produtorRepository.findByEmail(email)
-                        .map(p -> new UserPrincipal(p.getId(), p.getNomeEmpresa(), p.getEmail(), p.getSenha(), Role.ROLE_PRODUCER)))
+                        .map(p -> UserPrincipal.forProdutor(p.getId(), p.getNomeEmpresa(), p.getEmail(), p.getSenha())))
                 .or(() -> ongRepository.findByEmail(email)
-                        .map(o -> new UserPrincipal(o.getId(), o.getNome(), o.getEmail(), o.getSenha(), Role.ROLE_ONG)))
+                        .map(o -> UserPrincipal.forOng(o.getId(), o.getNome(), o.getEmail(), o.getSenha())))
                 .orElseThrow(() -> new UsernameNotFoundException("Conta não encontrada para o e-mail: " + email));
     }
 
     public UserPrincipal loadByEmailAndRole(String email, Role role) {
         return switch (role) {
             case ROLE_USER -> usuarioRepository.findByEmail(email)
-                    .map(u -> new UserPrincipal(u.getId(), u.getNome(), u.getEmail(), u.getSenha(), Role.ROLE_USER))
+                    .map(u -> UserPrincipal.forUsuario(u.getCpf(), u.getNome(), u.getEmail(), u.getSenha()))
                     .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado."));
             case ROLE_PRODUCER -> produtorRepository.findByEmail(email)
-                    .map(p -> new UserPrincipal(p.getId(), p.getNomeEmpresa(), p.getEmail(), p.getSenha(), Role.ROLE_PRODUCER))
+                    .map(p -> UserPrincipal.forProdutor(p.getId(), p.getNomeEmpresa(), p.getEmail(), p.getSenha()))
                     .orElseThrow(() -> new UsernameNotFoundException("Produtor não encontrado."));
             case ROLE_ONG -> ongRepository.findByEmail(email)
-                    .map(o -> new UserPrincipal(o.getId(), o.getNome(), o.getEmail(), o.getSenha(), Role.ROLE_ONG))
+                    .map(o -> UserPrincipal.forOng(o.getId(), o.getNome(), o.getEmail(), o.getSenha()))
                     .orElseThrow(() -> new UsernameNotFoundException("ONG não encontrada."));
         };
     }

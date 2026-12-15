@@ -1,15 +1,14 @@
-
 class Tematica {
   final int? id;
   final String nome;
   final String? descricao;
-  final String? imagem;
+  final String? corHex;
 
   Tematica({
     this.id,
     required this.nome,
     this.descricao,
-    this.imagem,
+    this.corHex,
   });
 
   Map<String, dynamic> toJson() {
@@ -17,16 +16,16 @@ class Tematica {
       'id': id,
       'nome': nome,
       'descricao': descricao,
-      'imagem': imagem,
+      'corHex': corHex,
     };
   }
 
   factory Tematica.fromJson(Map<String, dynamic> json) {
     return Tematica(
-      id: json['id'],
-      nome: json['nome'] ?? '',
-      descricao: json['descricao'],
-      imagem: json['imagem'],
+      id: (json['id'] as num?)?.toInt(),
+      nome: json['nome']?.toString() ?? '',
+      descricao: json['descricao']?.toString(),
+      corHex: json['corHex']?.toString(),
     );
   }
 }

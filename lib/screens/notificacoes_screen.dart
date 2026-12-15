@@ -71,7 +71,7 @@ class NotificacoesScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
-                color: AppColors.secondary.withOpacity(0.10),
+                color: AppColors.secondary.withValues(alpha: 0.10),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -115,7 +115,7 @@ class NotificacoesScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       color: notificacao.lida
           ? Colors.white
-          : AppColors.secondary.withOpacity(0.08),
+          : AppColors.secondary.withValues(alpha: 0.08),
       elevation: 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -135,7 +135,7 @@ class NotificacoesScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.secondary.withOpacity(0.12),
+                  color: AppColors.secondary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -190,7 +190,7 @@ class NotificacoesScreen extends StatelessWidget {
                       Text(
                         notificacao.data!,
                         style: TextStyle(
-                          color: AppColors.text.withOpacity(0.65),
+                          color: AppColors.text.withValues(alpha: 0.65),
                           fontSize: 12,
                         ),
                       ),

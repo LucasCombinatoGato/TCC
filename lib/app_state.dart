@@ -1,159 +1,217 @@
 import 'package:flutter/material.dart';
 
 import 'models/evento.dart';
+import 'models/local.dart';
 import 'models/notificacao.dart';
+import 'models/ong.dart';
 import 'models/tematica.dart';
 import 'models/usuario.dart';
+import 'services/auth_service.dart';
+import 'services/evento_salvo_service.dart';
+import 'services/evento_service.dart';
+import 'services/notificacao_service.dart';
+import 'services/ong_service.dart';
+import 'services/tematica_service.dart';
+import 'services/usuario_service.dart';
 
 class AppState extends ChangeNotifier {
   AppState._();
 
   static final AppState instance = AppState._();
 
-  final List<Usuario> usuarios = [];
+  final AuthService _authService = AuthService();
+  final EventoService _eventoService = EventoService();
+  final TematicaService _tematicaService = TematicaService();
+  final OngService _ongService = OngService();
+  final UsuarioService _usuarioService = UsuarioService();
+  final EventoSalvoService _eventoSalvoService = EventoSalvoService();
+  final NotificacaoService _notificacaoService = NotificacaoService();
+
+  String? token;
   Usuario? usuarioLogado;
+  List<Tematica> tematicas = [];
+  List<Ong> ongs = [];
+  List<int> preferencias = [];
+  Set<int> eventosSalvos = {};
+  List<Evento> eventos = [];
+  List<Evento> eventosSalvosLista = [];
+  List<Notificacao> notificacoes = [];
 
-  final List<Tematica> tematicas = [
-    Tematica(id: 1, nome: 'Música'),
-    Tematica(id: 2, nome: 'Esportes'),
-    Tematica(id: 3, nome: 'Educação'),
-    Tematica(id: 4, nome: 'Cultura'),
-    Tematica(id: 5, nome: 'Tecnologia'),
-    Tematica(id: 6, nome: 'Gastronomia'),
-    Tematica(id: 7, nome: 'Arte'),
-    Tematica(id: 8, nome: 'Entretenimento'),
-  ];
+  bool carregando = false;
+  String? erro;
 
-  final List<int> preferencias = [];
-  final Set<int> eventosSalvos = {};
+  bool get autenticado => token != null && token!.isNotEmpty;
 
-  final List<Evento> eventos = [
-    Evento(
-      id: 1,
-      nome: 'Festival de Música da Cidade',
-      descricao: 'Uma noite com artistas locais, food trucks e apresentações.',
-      data: '30/12/2026',
-      horario: '19h',
-      idTematica: 1,
-    ),
-    Evento(
-      id: 2,
-      nome: 'Maratona Comunitária',
-      descricao: 'Percurso para todas as idades reunindo esporte e solidariedade.',
-      data: '12/01/2027',
-      horario: '07h',
-      idTematica: 2,
-    ),
-    Evento(
-      id: 3,
-      nome: 'Encontro de Tecnologia',
-      descricao: 'Palestras sobre programação, inovação e carreira em tecnologia.',
-      data: '20/02/2027',
-      horario: '14h',
-      idTematica: 5,
-    ),
-    Evento(
-      id: 4,
-      nome: 'Mostra de Arte Urbana',
-      descricao: 'Exposição ao ar livre com artistas independentes da região.',
-      data: '05/03/2027',
-      horario: '16h',
-      idTematica: 7,
-    ),
-  ];
+  Future<bool> login(String email, String senha) async {
+    carregando = true;
+    erro = null;
+    notifyListeners();
 
-  final List<Notificacao> notificacoes = [
-    Notificacao(
-      id: 1,
-      titulo: 'Novos eventos disponíveis',
-      mensagem: 'Confira as novidades e encontre seu próximo evento.',
-      data: 'Hoje',
-    ),
-  ];
-
-  bool cadastrar(
-    String nome,
-    String email,
-    String senha, {
-    String estado = '',
-    String cidade = '',
-    String bairro = '',
-  }) {
-    final emailNormalizado = email.trim().toLowerCase();
-
-    if (nome.trim().isEmpty ||
-        emailNormalizado.isEmpty ||
-        senha.length < 6 ||
-        usuarios.any(
-          (usuario) => usuario.email.toLowerCase() == emailNormalizado,
-        )) {
+    try {
+      final session = await _authService.login(email, senha);
+      token = session.token;
+      usuarioLogado = Usuario(
+        cpf: session.id,
+        nome: session.nome,
+        email: session.email,
+      );
+      await carregarDadosIniciais();
+      return true;
+    } catch (e) {
+      erro = e.toString();
       return false;
+    } finally {
+      carregando = false;
+      notifyListeners();
     }
-
-    final usuario = Usuario(
-      id: usuarios.length + 1,
-      nome: nome.trim(),
-      email: emailNormalizado,
-      senha: senha,
-      estado: estado,
-      cidade: cidade,
-      bairro: bairro,
-    );
-
-    usuarios.add(usuario);
-    usuarioLogado = usuario;
-
-    notifyListeners();
-    return true;
   }
 
-  bool login(String email, String senha) {
-    final resultado = usuarios.where(
-      (item) =>
-          item.email.toLowerCase() == email.trim().toLowerCase() &&
-          item.senha == senha,
-    ).toList();
-
-    if (resultado.isEmpty) return false;
-
-    usuarioLogado = resultado.first;
+  Future<bool> cadastrar({
+    required String cpf,
+    required String nome,
+    required String email,
+    required String senha,
+    required String estado,
+    required String cidade,
+    required String bairro,
+    List<int>? tematicasPreferidasIds,
+  }) async {
+    carregando = true;
+    erro = null;
     notifyListeners();
-    return true;
+
+    try {
+      final session = await _authService.cadastro(
+        cpf: cpf,
+        nome: nome,
+        email: email,
+        senha: senha,
+        estado: estado,
+        cidade: cidade,
+        bairro: bairro,
+        tematicasPreferidasIds: tematicasPreferidasIds,
+      );
+      token = session.token;
+      usuarioLogado = Usuario(
+        cpf: session.id,
+        nome: session.nome,
+        email: session.email,
+        local: Local(uf: estado, cidade: cidade, bairro: bairro),
+      );
+      await carregarDadosIniciais();
+      return true;
+    } catch (e) {
+      erro = e.toString();
+      return false;
+    } finally {
+      carregando = false;
+      notifyListeners();
+    }
   }
 
-  void atualizarUsuario(
-    String nome,
-    String email, {
-    String? estado,
+  Future<void> carregarDadosIniciais() async {
+    await Future.wait([
+      carregarTematicas(),
+      carregarEventos(),
+      carregarOngs(),
+      if (autenticado) carregarPerfil(),
+      if (autenticado) carregarEventosSalvos(),
+      if (autenticado) carregarNotificacoes(),
+    ]);
+  }
+
+  Future<void> carregarTematicas() async {
+    try {
+      tematicas = await _tematicaService.buscarTematicas();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> carregarOngs() async {
+    try {
+      ongs = await _ongService.listarTodas();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> carregarEventos({
+    String? pesquisa,
+    int? tematicaId,
     String? cidade,
-    String? bairro,
-  }) {
-    if (usuarioLogado == null) return;
-
-    usuarioLogado = Usuario(
-      id: usuarioLogado!.id,
-      nome: nome.trim(),
-      email: email.trim(),
-      senha: usuarioLogado!.senha,
-      estado: estado ?? usuarioLogado!.estado,
-      cidade: cidade ?? usuarioLogado!.cidade,
-      bairro: bairro ?? usuarioLogado!.bairro,
-    );
-
-    final index = usuarios.indexWhere(
-      (usuario) => usuario.id == usuarioLogado!.id,
-    );
-
-    if (index >= 0) {
-      usuarios[index] = usuarioLogado!;
+    bool? gratuito,
+    String? tipoAmbito,
+    DateTime? dataInicio,
+    DateTime? dataFim,
+  }) async {
+    try {
+      eventos = await _eventoService.buscarEventos(
+        pesquisa: pesquisa,
+        tematicaId: tematicaId,
+        cidade: cidade,
+        gratuito: gratuito,
+        tipoAmbito: tipoAmbito,
+        dataInicio: dataInicio,
+        dataFim: dataFim,
+        token: token,
+      );
+      for (final e in eventos) {
+        if (e.id != null && e.salvoPeloUsuario) {
+          eventosSalvos.add(e.id!);
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      erro = e.toString();
+      notifyListeners();
     }
-
-    notifyListeners();
   }
 
-  void logout() {
-    usuarioLogado = null;
-    preferencias.clear();
+  Future<void> carregarPerfil() async {
+    if (!autenticado) return;
+    try {
+      final perfil = await _usuarioService.buscarPerfil(token!);
+      usuarioLogado = perfil;
+      preferencias = perfil.preferencias
+          .map((t) => t.id)
+          .whereType<int>()
+          .toList();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> carregarEventosSalvos() async {
+    if (!autenticado) return;
+    try {
+      final salvos = await _eventoSalvoService.buscarEventosSalvos(token!);
+      eventosSalvosLista = salvos.map((s) => s.evento).toList();
+      eventosSalvos = eventosSalvosLista
+          .map((e) => e.id)
+          .whereType<int>()
+          .toSet();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> carregarNotificacoes() async {
+    if (!autenticado) return;
+    try {
+      notificacoes = await _notificacaoService.buscarNotificacoes(token!);
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> salvarPreferencias(List<int> tematicasIds) async {
+    if (!autenticado) return;
+    final atualizado = await _usuarioService.atualizarPreferencias(
+      token!,
+      tematicasIds,
+    );
+    usuarioLogado = atualizado;
+    preferencias = atualizado.preferencias
+        .map((t) => t.id)
+        .whereType<int>()
+        .toList();
+    await carregarEventos();
     notifyListeners();
   }
 
@@ -163,76 +221,101 @@ class AppState extends ChangeNotifier {
     } else {
       preferencias.add(idTematica);
     }
-
     notifyListeners();
+    if (autenticado) {
+      salvarPreferencias(List<int>.from(preferencias));
+    }
   }
 
-  void alternarEventoSalvo(int idEvento) {
-    if (eventosSalvos.contains(idEvento)) {
+  Future<void> alternarEventoSalvo(int idEvento) async {
+    if (!autenticado) return;
+    final estavaSalvo = eventosSalvos.contains(idEvento);
+    if (estavaSalvo) {
+      await _eventoSalvoService.removerEvento(token!, idEvento);
       eventosSalvos.remove(idEvento);
+      eventosSalvosLista.removeWhere((e) => e.id == idEvento);
     } else {
+      final salvo = await _eventoSalvoService.salvarEvento(token!, idEvento);
       eventosSalvos.add(idEvento);
+      if (!eventosSalvosLista.any((e) => e.id == idEvento)) {
+        eventosSalvosLista.insert(0, salvo.evento);
+      }
     }
-
+    eventos = eventos
+        .map((e) => e.id == idEvento
+            ? e.copyWith(salvoPeloUsuario: !estavaSalvo)
+            : e)
+        .toList();
     notifyListeners();
   }
 
-  bool eventoEstaSalvo(int idEvento) {
-    return eventosSalvos.contains(idEvento);
-  }
+  bool eventoEstaSalvo(int idEvento) => eventosSalvos.contains(idEvento);
 
-  List<Evento> get eventosSalvosLista {
-    return eventos.where(
-      (evento) => eventosSalvos.contains(evento.id),
-    ).toList();
-  }
-
-  List<Evento> buscarEventos(String pesquisa) {
-    final termo = pesquisa.toLowerCase().trim();
-
-    if (termo.isEmpty) return eventos;
-
-    return eventos.where((evento) {
-      return evento.nome.toLowerCase().contains(termo) ||
-          evento.descricao.toLowerCase().contains(termo);
-    }).toList();
-  }
-
-  List<Evento> buscarEventosPorTematica(int idTematica) {
-    return eventos.where(
-      (evento) => evento.idTematica == idTematica,
-    ).toList();
-  }
-
-  void marcarNotificacaoComoLida(int index) {
-    if (index < 0 || index >= notificacoes.length) return;
-
-    final notificacao = notificacoes[index];
-
-    notificacoes[index] = Notificacao(
-      id: notificacao.id,
-      titulo: notificacao.titulo,
-      mensagem: notificacao.mensagem,
-      data: notificacao.data,
-      lida: true,
+  void atualizarUsuarioLocal(
+    String nome,
+    String email, {
+    String? estado,
+    String? cidade,
+    String? bairro,
+  }) {
+    if (usuarioLogado == null) return;
+    usuarioLogado = Usuario(
+      cpf: usuarioLogado!.cpf,
+      nome: nome.trim(),
+      email: email.trim(),
+      local: Local(
+        id: usuarioLogado!.local?.id,
+        cep: usuarioLogado!.local?.cep,
+        tipoLogradouro: usuarioLogado!.local?.tipoLogradouro,
+        logradouro: usuarioLogado!.local?.logradouro,
+        numero: usuarioLogado!.local?.numero,
+        complemento: usuarioLogado!.local?.complemento,
+        uf: estado ?? usuarioLogado!.estado,
+        cidade: cidade ?? usuarioLogado!.cidade,
+        bairro: bairro ?? usuarioLogado!.bairro,
+      ),
+      preferencias: usuarioLogado!.preferencias,
     );
-
     notifyListeners();
   }
 
-  void marcarTodasNotificacoesComoLidas() {
-    for (int i = 0; i < notificacoes.length; i++) {
-      final notificacao = notificacoes[i];
-
-      notificacoes[i] = Notificacao(
-        id: notificacao.id,
-        titulo: notificacao.titulo,
-        mensagem: notificacao.mensagem,
-        data: notificacao.data,
-        lida: true,
-      );
+  Future<void> marcarNotificacaoComoLida(int index) async {
+    if (index < 0 || index >= notificacoes.length) return;
+    final notificacao = notificacoes[index];
+    if (autenticado && notificacao.id != null) {
+      try {
+        final atualizada = await _notificacaoService.marcarComoLida(
+          token!,
+          notificacao.id!,
+        );
+        notificacoes[index] = atualizada;
+      } catch (_) {
+        notificacoes[index] = notificacao.copyWith(lida: true);
+      }
+    } else {
+      notificacoes[index] = notificacao.copyWith(lida: true);
     }
+    notifyListeners();
+  }
 
+  Future<void> marcarTodasNotificacoesComoLidas() async {
+    if (autenticado) {
+      try {
+        await _notificacaoService.marcarTodasComoLidas(token!);
+      } catch (_) {}
+    }
+    notificacoes = notificacoes.map((n) => n.copyWith(lida: true)).toList();
+    notifyListeners();
+  }
+
+  void logout() {
+    token = null;
+    usuarioLogado = null;
+    preferencias.clear();
+    eventosSalvos.clear();
+    eventosSalvosLista = [];
+    notificacoes = [];
+    erro = null;
     notifyListeners();
   }
 }

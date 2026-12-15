@@ -13,6 +13,7 @@ import 'screens/detalhes_evento_screen.dart';
 import 'screens/eventos_salvos_screen.dart';
 import 'screens/perfil_screen.dart';
 import 'screens/notificacoes_screen.dart';
+import 'screens/ongs_screen.dart';
 
 import 'models/evento.dart';
 import 'widgets/bottom_navigation_bar.dart';
@@ -57,6 +58,7 @@ class MyApp extends StatelessWidget {
         AppRoutes.tematicas: (_) => const TematicasScreen(),
         AppRoutes.eventos: (_) => const EventosScreen(),
         AppRoutes.eventosSalvos: (_) => const EventosSalvosScreen(),
+        AppRoutes.ongs: (_) => const OngsScreen(),
         AppRoutes.perfil: (_) => const PerfilScreen(),
         AppRoutes.notificacoes: (_) => const NotificacoesScreen(),
       },
@@ -91,6 +93,7 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       const HomeScreen(),
       const EventosScreen(showBottomNavigation: false),
+      const OngsScreen(),
       EventosSalvosScreen(key: ValueKey(_salvosKey)),
       const PerfilScreen(),
     ];
@@ -104,7 +107,7 @@ class _MainShellState extends State<MainShell> {
         selectedIndex: _selectedIndex,
         onTap: (index) {
           setState(() {
-            if (index == 2) {
+            if (index == 3) {
               _salvosKey++;
             }
 

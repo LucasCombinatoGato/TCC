@@ -13,6 +13,7 @@ import {
 import { EventoService } from '../../services/evento.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthService } from '../../services/auth.service';
+import { extractErrorMessage } from '../../utils/http-error.util';
 
 @Component({
   selector: 'app-modal-evento',
@@ -186,7 +187,7 @@ export class ModalEventoComponent implements OnInit {
       },
       error: err => {
         this.saving.set(false);
-        this.toast.error(err?.error?.mensagem || 'Não foi possível salvar o evento.');
+        this.toast.error(extractErrorMessage(err, 'Não foi possível salvar o evento.'));
       }
     });
   }

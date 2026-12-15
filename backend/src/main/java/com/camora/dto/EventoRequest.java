@@ -21,7 +21,7 @@ public record EventoRequest(
     TipoAmbito tipoAmbito,
     StatusEvento status,
     @NotNull(message = "Temática é obrigatória") Long tematicaId,
-    LocalDTO local,
-    List<InformacoesDiaDTO> informacoesDias,
+    @Valid LocalDTO local,
+    @Valid List<InformacoesDiaDTO> informacoesDias,
     @Valid List<TipoIngressoDTO> tiposIngresso
 ) {}

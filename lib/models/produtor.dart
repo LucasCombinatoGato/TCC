@@ -1,36 +1,58 @@
+import 'dados_contato.dart';
+import 'identidade_visual.dart';
+import 'local.dart';
 
 class Produtor {
   final int? id;
-  final String nome;
+  final String cnpj;
+  final String nomeEmpresa;
   final String email;
-  final String? telefone;
-  final String? descricao;
+  final Local? local;
+  final DadosContato? dadosContato;
+  final IdentidadeVisual? identidadeVisual;
 
   Produtor({
     this.id,
-    required this.nome,
+    this.cnpj = '',
+    required this.nomeEmpresa,
     required this.email,
-    this.telefone,
-    this.descricao,
+    this.local,
+    this.dadosContato,
+    this.identidadeVisual,
   });
+
+  String get nome => nomeEmpresa;
+  String? get telefone => dadosContato?.telefone;
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'nome': nome,
+      'cnpj': cnpj,
+      'nomeEmpresa': nomeEmpresa,
       'email': email,
-      'telefone': telefone,
-      'descricao': descricao,
+      'local': local?.toJson(),
+      'dadosContato': dadosContato?.toJson(),
+      'identidadeVisual': identidadeVisual?.toJson(),
     };
   }
 
   factory Produtor.fromJson(Map<String, dynamic> json) {
     return Produtor(
-      id: json['id'],
-      nome: json['nome'] ?? '',
-      email: json['email'] ?? '',
-      telefone: json['telefone'],
-      descricao: json['descricao'],
+      id: (json['id'] as num?)?.toInt(),
+      cnpj: json['cnpj']?.toString() ?? '',
+      nomeEmpresa: (json['nomeEmpresa'] ?? json['nome'])?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      local: json['local'] is Map<String, dynamic>
+          ? Local.fromJson(json['local'] as Map<String, dynamic>)
+          : null,
+      dadosContato: json['dadosContato'] is Map<String, dynamic>
+          ? DadosContato.fromJson(json['dadosContato'] as Map<String, dynamic>)
+          : null,
+      identidadeVisual: json['identidadeVisual'] is Map<String, dynamic>
+          ? IdentidadeVisual.fromJson(
+              json['identidadeVisual'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
 }

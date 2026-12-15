@@ -1,21 +1,43 @@
-import 'api_service.dart';
+import 'package:http/http.dart' as http;
 import '../models/evento_salvo.dart';
+import 'api_service.dart';
 
 class EventoSalvoService {
-  final String baseUrl = ApiService.baseUrl;
-
-  Future<List<EventoSalvo>> buscarEventosSalvos(int idUsuario) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Busca de eventos salvos ainda não implementada.');
+  Future<List<EventoSalvo>> buscarEventosSalvos(String token) async {
+    final response = await http.get(
+      Uri.parse('${ApiService.url}/usuarios/me/eventos-salvos'),
+      headers: ApiService.headers(token: token),
+    );
+    final data = ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao carregar eventos salvos.',
+    ) as List<dynamic>;
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(EventoSalvo.fromJson)
+        .toList();
   }
 
-  Future<bool> salvarEvento(int idUsuario, int idEvento) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Salvar evento ainda não implementado.');
+  Future<EventoSalvo> salvarEvento(String token, int idEvento) async {
+    final response = await http.post(
+      Uri.parse('${ApiService.url}/usuarios/me/eventos-salvos/$idEvento'),
+      headers: ApiService.headers(token: token),
+    );
+    final data = ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao salvar evento.',
+    ) as Map<String, dynamic>;
+    return EventoSalvo.fromJson(data);
   }
 
-  Future<bool> removerEvento(int idUsuario, int idEvento) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Remover evento ainda não implementado.');
+  Future<void> removerEvento(String token, int idEvento) async {
+    final response = await http.delete(
+      Uri.parse('${ApiService.url}/usuarios/me/eventos-salvos/$idEvento'),
+      headers: ApiService.headers(token: token),
+    );
+    ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao remover evento dos salvos.',
+    );
   }
 }

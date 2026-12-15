@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/custom_button.dart';
@@ -15,6 +14,7 @@ class CadastroScreen extends StatefulWidget {
 }
 
 class _CadastroScreenState extends State<CadastroScreen> {
+  final TextEditingController cpfController = TextEditingController();
   final TextEditingController nomeController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController senhaController = TextEditingController();
@@ -27,37 +27,34 @@ class _CadastroScreenState extends State<CadastroScreen> {
 
   String? estadoSelecionado;
   String? cidadeSelecionada;
+  final List<int> tematicasSelecionadas = [];
 
   bool carregandoEstados = true;
   bool carregandoCidades = false;
+  bool enviando = false;
 
   @override
   void initState() {
     super.initState();
     carregarEstados();
+    if (AppState.instance.tematicas.isEmpty) {
+      AppState.instance.carregarTematicas();
+    }
   }
 
   Future<void> carregarEstados() async {
     try {
       final resultado = await localidadeService.buscarEstados();
-
       if (!mounted) return;
-
       setState(() {
         estados = resultado;
         carregandoEstados = false;
       });
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        carregandoEstados = false;
-      });
-
+      setState(() => carregandoEstados = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível carregar os estados.'),
-        ),
+        const SnackBar(content: Text('Não foi possível carregar os estados.')),
       );
     }
   }
@@ -71,69 +68,66 @@ class _CadastroScreenState extends State<CadastroScreen> {
     });
 
     try {
-      final resultado =
-          await localidadeService.buscarCidades(sigla);
-
+      final resultado = await localidadeService.buscarCidades(sigla);
       if (!mounted) return;
-
       setState(() {
         cidades = resultado;
         carregandoCidades = false;
       });
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        carregandoCidades = false;
-      });
-
+      setState(() => carregandoCidades = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível carregar as cidades.'),
-        ),
+        const SnackBar(content: Text('Não foi possível carregar as cidades.')),
       );
     }
   }
 
-  void cadastrar() {
-    if (nomeController.text.trim().isEmpty ||
+  Future<void> cadastrar() async {
+    if (cpfController.text.trim().isEmpty ||
+        nomeController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
         senhaController.text.isEmpty ||
         estadoSelecionado == null ||
         cidadeSelecionada == null ||
         bairroController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preencha todos os campos.'),
-        ),
+        const SnackBar(content: Text('Preencha todos os campos.')),
       );
       return;
     }
 
-    final nomeEstado = estados.firstWhere(
-      (estado) => estado['sigla'] == estadoSelecionado,
-    )['nome'];
+    if (senhaController.text.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A senha deve ter pelo menos 6 caracteres.')),
+      );
+      return;
+    }
 
-    final ok = AppState.instance.cadastrar(
-      nomeController.text,
-      emailController.text,
-      senhaController.text,
+    setState(() => enviando = true);
+    final ok = await AppState.instance.cadastrar(
+      cpf: cpfController.text,
+      nome: nomeController.text,
+      email: emailController.text,
+      senha: senhaController.text,
+      estado: estadoSelecionado!,
+      cidade: cidadeSelecionada!,
+      bairro: bairroController.text,
+      tematicasPreferidasIds: tematicasSelecionadas,
     );
+    if (!mounted) return;
+    setState(() => enviando = false);
 
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Verifique os dados. A senha deve ter 6 caracteres.',
+            AppState.instance.erro ?? 'Não foi possível concluir o cadastro.',
           ),
         ),
       );
       return;
     }
-
-    debugPrint('Estado: $nomeEstado');
-    debugPrint('Cidade: $cidadeSelecionada');
-    debugPrint('Bairro: ${bairroController.text}');
 
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -163,11 +157,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
             color: AppColors.text,
           ),
         ),
-
         const SizedBox(height: 8),
-
         DropdownButtonFormField<String>(
-          value: valor,
+          initialValue: valor,
           isExpanded: true,
           hint: Text(hint),
           icon: const Icon(
@@ -175,10 +167,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
             color: AppColors.primary,
           ),
           decoration: InputDecoration(
-            prefixIcon: Icon(
-              icon,
-              color: AppColors.primary,
-            ),
+            prefixIcon: Icon(icon, color: AppColors.primary),
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
@@ -188,13 +177,13 @@ class _CadastroScreenState extends State<CadastroScreen> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
-                color: AppColors.secondary.withOpacity(0.3),
+                color: AppColors.secondary.withValues(alpha: 0.3),
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
-                color: AppColors.secondary.withOpacity(0.3),
+                color: AppColors.secondary.withValues(alpha: 0.3),
               ),
             ),
             focusedBorder: OutlineInputBorder(
@@ -219,6 +208,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
 
   @override
   void dispose() {
+    cpfController.dispose();
     nomeController.dispose();
     emailController.dispose();
     senhaController.dispose();
@@ -232,10 +222,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 28,
-            vertical: 25,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -246,9 +233,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   color: AppColors.primary,
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Center(
                 child: Column(
                   children: [
@@ -265,9 +250,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                         size: 45,
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
                     const Text(
                       'camora',
                       style: TextStyle(
@@ -279,9 +262,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 35),
-
               const Text(
                 'Crie sua conta',
                 style: TextStyle(
@@ -290,28 +271,27 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   color: AppColors.primary,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'Faça parte e descubra eventos perto de você.',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: AppColors.text,
-                ),
+                style: TextStyle(fontSize: 15, color: AppColors.text),
               ),
-
               const SizedBox(height: 28),
-
+              CustomTextField(
+                label: 'CPF',
+                hint: '000.000.000-00',
+                controller: cpfController,
+                keyboardType: TextInputType.number,
+                icon: Icons.badge_outlined,
+              ),
+              const SizedBox(height: 18),
               CustomTextField(
                 label: 'Nome',
                 hint: 'Digite seu nome',
                 controller: nomeController,
                 icon: Icons.person_outline,
               ),
-
               const SizedBox(height: 18),
-
               CustomTextField(
                 label: 'E-mail',
                 hint: 'Digite seu e-mail',
@@ -319,19 +299,15 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 keyboardType: TextInputType.emailAddress,
                 icon: Icons.email_outlined,
               ),
-
               const SizedBox(height: 18),
-
               CustomTextField(
                 label: 'Senha',
-                hint: 'Crie uma senha',
+                hint: 'Crie uma senha (mín. 6 caracteres)',
                 controller: senhaController,
                 obscureText: true,
                 icon: Icons.lock_outline,
               ),
-
               const SizedBox(height: 28),
-
               const Text(
                 'Onde você está?',
                 style: TextStyle(
@@ -340,14 +316,10 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   color: AppColors.primary,
                 ),
               ),
-
               const SizedBox(height: 15),
-
               carregandoEstados
                   ? const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     )
                   : campoDropdown(
                       label: 'Estado',
@@ -362,9 +334,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                         }
                       },
                     ),
-
               const SizedBox(height: 18),
-
               campoDropdown(
                 label: 'Cidade',
                 hint: carregandoCidades
@@ -378,50 +348,80 @@ class _CadastroScreenState extends State<CadastroScreen> {
                     !carregandoCidades &&
                     cidades.isNotEmpty,
                 onChanged: (valor) {
-                  setState(() {
-                    cidadeSelecionada = valor;
-                  });
+                  setState(() => cidadeSelecionada = valor);
                 },
               ),
-
               const SizedBox(height: 18),
-
               CustomTextField(
                 label: 'Bairro',
                 hint: 'Digite seu bairro',
                 controller: bairroController,
                 icon: Icons.location_on_outlined,
               ),
-
-              const SizedBox(height: 30),
-
-              CustomButton(
-                text: 'Criar conta',
-                onPressed: cadastrar,
-                color: AppColors.orange,
-                textColor: Colors.white,
+              const SizedBox(height: 22),
+              AnimatedBuilder(
+                animation: AppState.instance,
+                builder: (context, _) {
+                  final tematicas = AppState.instance.tematicas;
+                  if (tematicas.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Temáticas de interesse',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: tematicas.map((t) {
+                          final id = t.id;
+                          if (id == null) return const SizedBox.shrink();
+                          final selected = tematicasSelecionadas.contains(id);
+                          return FilterChip(
+                            label: Text(t.nome),
+                            selected: selected,
+                            onSelected: (v) {
+                              setState(() {
+                                if (v) {
+                                  tematicasSelecionadas.add(id);
+                                } else {
+                                  tematicasSelecionadas.remove(id);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  );
+                },
               ),
-
+              const SizedBox(height: 30),
+              enviando
+                  ? const Center(
+                      child: CircularProgressIndicator(color: AppColors.orange),
+                    )
+                  : CustomButton(
+                      text: 'Criar conta',
+                      onPressed: cadastrar,
+                      color: AppColors.orange,
+                      textColor: Colors.white,
+                    ),
               const SizedBox(height: 20),
-
               Center(
                 child: TextButton(
-                  onPressed: () {
-                    Navigator.pushNamed(
-                      context,
-                      AppRoutes.login,
-                    );
-                  },
+                  onPressed: () => Navigator.pop(context),
                   child: RichText(
                     text: const TextSpan(
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: AppColors.text, fontSize: 15),
                       children: [
-                        TextSpan(
-                          text: 'Já possui uma conta? ',
-                        ),
+                        TextSpan(text: 'Já possui uma conta? '),
                         TextSpan(
                           text: 'Entrar',
                           style: TextStyle(
@@ -434,16 +434,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               Center(
                 child: Text(
                   'CAMORA • DESCUBRA • CONECTE-SE',
                   style: TextStyle(
                     fontSize: 11,
                     letterSpacing: 1.3,
-                    color: AppColors.secondary.withOpacity(0.7),
+                    color: AppColors.secondary.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

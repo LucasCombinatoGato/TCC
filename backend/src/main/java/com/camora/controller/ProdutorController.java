@@ -7,6 +7,7 @@ import com.camora.dto.ProdutorUpdateRequest;
 import com.camora.service.ProdutorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,7 +42,7 @@ public class ProdutorController {
     @PreAuthorize("hasRole('PRODUCER')")
     @Operation(summary = "Obtém o perfil do produtor autenticado")
     public ResponseEntity<ProdutorResponse> meuPerfil(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(produtorService.buscarPorId(principal.getId()));
+        return ResponseEntity.ok(produtorService.buscarPorId(principal.getNumericId()));
     }
 
     @PutMapping("/me")
@@ -49,8 +50,8 @@ public class ProdutorController {
     @Operation(summary = "Atualiza dados do perfil do produtor autenticado")
     public ResponseEntity<ProdutorResponse> atualizarMeuPerfil(
             @AuthenticationPrincipal UserPrincipal principal,
-            @RequestBody ProdutorUpdateRequest request) {
-        return ResponseEntity.ok(produtorService.atualizarPerfil(principal.getId(), request));
+            @Valid @RequestBody ProdutorUpdateRequest request) {
+        return ResponseEntity.ok(produtorService.atualizarPerfil(principal.getNumericId(), request));
     }
 
     @PutMapping("/me/identidade-visual")
@@ -59,7 +60,7 @@ public class ProdutorController {
     public ResponseEntity<IdentidadeVisualDTO> atualizarIdentidadeVisual(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody IdentidadeVisualDTO dto) {
-        return ResponseEntity.ok(produtorService.atualizarIdentidadeVisual(principal.getId(), dto));
+        return ResponseEntity.ok(produtorService.atualizarIdentidadeVisual(principal.getNumericId(), dto));
     }
 
     @PostMapping("/me/identidade-visual/padrao")
@@ -67,6 +68,6 @@ public class ProdutorController {
     @Operation(summary = "Restaura a identidade visual padrão da plataforma Camora")
     public ResponseEntity<IdentidadeVisualDTO> restaurarIdentidadePadrao(
             @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(produtorService.restaurarIdentidadePadrao(principal.getId()));
+        return ResponseEntity.ok(produtorService.restaurarIdentidadePadrao(principal.getNumericId()));
     }
 }

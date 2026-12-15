@@ -1,0 +1,1 @@
+function o(i,r){let t=i?.error;if(!t)return r;let e=t.detalhes;if(e&&typeof e=="object"){let n=Object.values(e).filter(s=>typeof s=="string"&&s.trim().length>0);if(n.length>0)return n.join(" | ")}return t.mensagem||r}export{o as a};

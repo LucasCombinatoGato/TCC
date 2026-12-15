@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -13,7 +13,7 @@ import { ThemeService } from '../../services/theme.service';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   private readonly notificacaoService = inject(NotificacaoService);
@@ -32,10 +32,15 @@ export class NavbarComponent implements OnInit {
     }
   });
 
-  ngOnInit(): void {
-    if (this.auth.userRole() === 'ROLE_USER') {
-      this.carregarNotificacoes();
-    }
+  constructor() {
+    effect(() => {
+      if (this.auth.userRole() === 'ROLE_USER') {
+        this.carregarNotificacoes();
+      } else {
+        this.notificacoes.set([]);
+        this.naoLidas.set(0);
+      }
+    });
   }
 
   toggleNotif(): void {

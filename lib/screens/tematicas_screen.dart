@@ -37,10 +37,20 @@ class _TematicasScreenState extends State<TematicasScreen> {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final tematicas = AppState.instance.tematicas;
+  void initState() {
+    super.initState();
+    if (AppState.instance.tematicas.isEmpty) {
+      AppState.instance.carregarTematicas();
+    }
+  }
 
-    return Scaffold(
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: AppState.instance,
+      builder: (context, _) {
+        final tematicas = AppState.instance.tematicas;
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
@@ -133,12 +143,12 @@ class _TematicasScreenState extends State<TematicasScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              color: cor.withOpacity(0.10),
+                              color: cor.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(22),
                               border: Border.all(
                                 color: selecionada
                                     ? cor
-                                    : cor.withOpacity(0.15),
+                                    : cor.withValues(alpha: 0.15),
                                 width: selecionada ? 2 : 1,
                               ),
                             ),
@@ -182,6 +192,8 @@ class _TematicasScreenState extends State<TematicasScreen> {
           ],
         ),
       ),
+        );
+      },
     );
   }
 }

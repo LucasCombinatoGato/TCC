@@ -30,7 +30,7 @@ public class UsuarioController {
     @GetMapping("/me")
     @Operation(summary = "Obtém o perfil e preferências do usuário autenticado")
     public ResponseEntity<UsuarioResponse> meuPerfil(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(usuarioService.buscarPerfil(principal.getId()));
+        return ResponseEntity.ok(usuarioService.buscarPerfil(principal.getUsuarioCpf()));
     }
 
     @PutMapping("/me/preferencias")
@@ -38,14 +38,14 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponse> atualizarPreferencias(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody AtualizarPreferenciasRequest request) {
-        return ResponseEntity.ok(usuarioService.atualizarPreferencias(principal.getId(), request));
+        return ResponseEntity.ok(usuarioService.atualizarPreferencias(principal.getUsuarioCpf(), request));
     }
 
     @GetMapping("/me/eventos-salvos")
     @Operation(summary = "Lista os eventos salvos pelo usuário")
     public ResponseEntity<List<EventoSalvoResponse>> listarEventosSalvos(
             @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(usuarioService.listarEventosSalvos(principal.getId()));
+        return ResponseEntity.ok(usuarioService.listarEventosSalvos(principal.getUsuarioCpf()));
     }
 
     @PostMapping("/me/eventos-salvos/{eventoId}")
@@ -54,7 +54,7 @@ public class UsuarioController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long eventoId) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(usuarioService.salvarEvento(principal.getId(), eventoId));
+                .body(usuarioService.salvarEvento(principal.getUsuarioCpf(), eventoId));
     }
 
     @DeleteMapping("/me/eventos-salvos/{eventoId}")
@@ -62,7 +62,7 @@ public class UsuarioController {
     public ResponseEntity<Void> removerEventoSalvo(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long eventoId) {
-        usuarioService.removerEventoSalvo(principal.getId(), eventoId);
+        usuarioService.removerEventoSalvo(principal.getUsuarioCpf(), eventoId);
         return ResponseEntity.noContent().build();
     }
 }

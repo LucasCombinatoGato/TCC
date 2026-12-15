@@ -1,32 +1,23 @@
+import 'evento.dart';
 
 class EventoSalvo {
   final int? id;
-  final int idUsuario;
-  final int idEvento;
   final String? dataSalvamento;
+  final Evento evento;
 
   EventoSalvo({
     this.id,
-    required this.idUsuario,
-    required this.idEvento,
     this.dataSalvamento,
+    required this.evento,
   });
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'idUsuario': idUsuario,
-      'idEvento': idEvento,
-      'dataSalvamento': dataSalvamento,
-    };
-  }
 
   factory EventoSalvo.fromJson(Map<String, dynamic> json) {
     return EventoSalvo(
-      id: json['id'],
-      idUsuario: json['idUsuario'] ?? 0,
-      idEvento: json['idEvento'] ?? 0,
-      dataSalvamento: json['dataSalvamento'],
+      id: (json['id'] as num?)?.toInt(),
+      dataSalvamento: json['dataSalvamento']?.toString(),
+      evento: Evento.fromJson(
+        (json['evento'] as Map<String, dynamic>?) ?? <String, dynamic>{},
+      ),
     );
   }
 }

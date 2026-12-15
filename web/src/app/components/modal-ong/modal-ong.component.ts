@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { OngResponse, OngUpdateRequest } from '../../models/camora.models';
 import { OngService } from '../../services/ong.service';
 import { ToastService } from '../../services/toast.service';
+import { extractErrorMessage } from '../../utils/http-error.util';
 
 @Component({
   selector: 'app-modal-ong',
@@ -179,7 +180,7 @@ export class ModalOngComponent implements OnInit {
       },
       error: err => {
         this.saving.set(false);
-        this.toast.error(err?.error?.mensagem || 'Erro ao atualizar dados da ONG.');
+        this.toast.error(extractErrorMessage(err, 'Erro ao atualizar dados da ONG.'));
       }
     });
   }

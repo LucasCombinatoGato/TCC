@@ -1,0 +1,1 @@
+import{Ga as a,l as r,o as e,wa as i}from"./chunk-YB3QX3O5.js";var o=class t{constructor(m){this.http=m}http;baseUrl=`${a.apiUrl}/tematicas`;listarTodas(){return this.http.get(this.baseUrl)}static \u0275fac=function(n){return new(n||t)(e(i))};static \u0275prov=r({token:t,factory:t.\u0275fac,providedIn:"root"})};export{o as a};

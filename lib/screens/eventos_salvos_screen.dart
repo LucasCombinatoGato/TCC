@@ -18,16 +18,21 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
     return AppState.instance.eventosSalvosLista;
   }
 
-  void removerEvento(int id) {
-    AppState.instance.alternarEventoSalvo(id);
-
-    setState(() {});
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Evento removido dos salvos.'),
-      ),
-    );
+  Future<void> removerEvento(int id) async {
+    try {
+      await AppState.instance.alternarEventoSalvo(id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Evento removido dos salvos.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   Future<void> abrirDetalhes(Evento evento) async {
@@ -43,10 +48,20 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final lista = eventosSalvos;
+  void initState() {
+    super.initState();
+    if (AppState.instance.autenticado) {
+      AppState.instance.carregarEventosSalvos();
+    }
+  }
 
-    return Scaffold(
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: AppState.instance,
+      builder: (context, _) {
+        final lista = eventosSalvos;
+        return Scaffold(
       backgroundColor: AppColors.background,
 
       appBar: AppBar(
@@ -71,7 +86,7 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
                     Container(
                       padding: const EdgeInsets.all(30),
                       decoration: BoxDecoration(
-                        color: AppColors.pink.withOpacity(0.10),
+                        color: AppColors.pink.withValues(alpha: 0.10),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -176,7 +191,7 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                           side: BorderSide(
-                            color: Colors.grey.withOpacity(0.15),
+                            color: Colors.grey.withValues(alpha: 0.15),
                           ),
                         ),
                         child: InkWell(
@@ -195,7 +210,7 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
                                   height: 60,
                                   decoration: BoxDecoration(
                                     color: AppColors.secondary
-                                        .withOpacity(0.12),
+                                        .withValues(alpha: 0.12),
                                     borderRadius:
                                         BorderRadius.circular(15),
                                   ),
@@ -307,6 +322,8 @@ class _EventosSalvosScreenState extends State<EventosSalvosScreen> {
                 ),
               ],
             ),
+        );
+      },
     );
   }
 }

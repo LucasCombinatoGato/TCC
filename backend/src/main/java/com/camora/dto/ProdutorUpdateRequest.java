@@ -1,8 +1,10 @@
 package com.camora.dto;
 
+import jakarta.validation.Valid;
+
 public record ProdutorUpdateRequest(
     String nomeEmpresa,
-    LocalDTO local,
+    @Valid LocalDTO local,
     DadosContatoDTO dadosContato,
     IdentidadeVisualDTO identidadeVisual
 ) {}

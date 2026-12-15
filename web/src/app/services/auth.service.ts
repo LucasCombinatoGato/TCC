@@ -66,13 +66,23 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(STORAGE_KEY);
-    this.sessionSignal.set(null);
+    this.clearSession();
     this.router.navigate(['/']);
   }
 
+  clearSession(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this.sessionSignal.set(null);
+  }
+
   getToken(): string | null {
-    return this.sessionSignal()?.token ?? null;
+    const token = this.sessionSignal()?.token ?? null;
+    if (!token) return null;
+    if (this.isTokenExpired(token)) {
+      this.clearSession();
+      return null;
+    }
+    return token;
   }
 
   private saveSession(auth: AuthResponse): void {
@@ -83,9 +93,28 @@ export class AuthService {
   private loadSession(): AuthResponse | null {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as AuthResponse) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthResponse;
+      if (!parsed?.token || this.isTokenExpired(parsed.token)) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      return parsed;
     } catch {
       return null;
+    }
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return true;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      if (typeof payload.exp !== 'number') return false;
+      return Date.now() >= payload.exp * 1000;
+    } catch {
+      return true;
     }
   }
 }

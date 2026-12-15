@@ -40,21 +40,23 @@ public class NotificacaoService {
         notificacaoRepository.saveAll(notificacoes);
     }
 
-    public List<NotificacaoResponse> listarPorUsuario(Long usuarioId) {
-        return notificacaoRepository.findByUsuarioIdOrderByDataCriacaoDesc(usuarioId).stream()
+    @Transactional(readOnly = true)
+    public List<NotificacaoResponse> listarPorUsuario(String usuarioId) {
+        return notificacaoRepository.findByUsuarioCpfOrderByDataCriacaoDesc(usuarioId).stream()
                 .map(mapper::toNotificacaoResponse)
                 .toList();
     }
 
-    public long contarNaoLidas(Long usuarioId) {
-        return notificacaoRepository.countByUsuarioIdAndLidaFalse(usuarioId);
+    @Transactional(readOnly = true)
+    public long contarNaoLidas(String usuarioId) {
+        return notificacaoRepository.countByUsuarioCpfAndLidaFalse(usuarioId);
     }
 
     @Transactional
-    public NotificacaoResponse marcarComoLida(Long notificacaoId, Long usuarioId) {
+    public NotificacaoResponse marcarComoLida(Long notificacaoId, String usuarioId) {
         Notificacao n = notificacaoRepository.findById(notificacaoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Notificação não encontrada."));
-        if (!n.getUsuario().getId().equals(usuarioId)) {
+        if (!n.getUsuario().getCpf().equals(usuarioId)) {
             throw new ForbiddenException("Você não tem permissão para alterar esta notificação.");
         }
         n.setLida(true);
@@ -62,8 +64,8 @@ public class NotificacaoService {
     }
 
     @Transactional
-    public void marcarTodasComoLidas(Long usuarioId) {
-        List<Notificacao> lista = notificacaoRepository.findByUsuarioIdOrderByDataCriacaoDesc(usuarioId);
+    public void marcarTodasComoLidas(String usuarioId) {
+        List<Notificacao> lista = notificacaoRepository.findByUsuarioCpfOrderByDataCriacaoDesc(usuarioId);
         lista.forEach(n -> n.setLida(true));
         notificacaoRepository.saveAll(lista);
     }

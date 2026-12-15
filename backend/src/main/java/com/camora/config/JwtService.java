@@ -35,13 +35,14 @@ public class JwtService {
     public String gerarToken(UserPrincipal principal) {
         Date agora = new Date();
         Date expiracao = new Date(agora.getTime() + expirationMs);
+        Map<String, Object> claims = Map.of(
+                "uid", principal.getSubjectId(),
+                "role", principal.getRole().name(),
+                "nome", principal.getNome()
+        );
         return Jwts.builder()
                 .subject(principal.getEmail())
-                .claims(Map.of(
-                        "uid", principal.getId(),
-                        "role", principal.getRole().name(),
-                        "nome", principal.getNome()
-                ))
+                .claims(claims)
                 .issuedAt(agora)
                 .expiration(expiracao)
                 .signWith(secretKey)

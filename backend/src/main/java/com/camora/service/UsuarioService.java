@@ -38,17 +38,19 @@ public class UsuarioService {
         this.mapper = mapper;
     }
 
-    public UsuarioResponse buscarPerfil(Long usuarioId) {
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPerfil(String usuarioId) {
         Usuario u = buscarEntidade(usuarioId);
         return mapper.toUsuarioResponse(u);
     }
 
     @Transactional
-    public UsuarioResponse atualizarPreferencias(Long usuarioId, AtualizarPreferenciasRequest req) {
+    public UsuarioResponse atualizarPreferencias(String usuarioId, AtualizarPreferenciasRequest req) {
         Usuario u = buscarEntidade(usuarioId);
         u.getPreferencias().clear();
+        usuarioRepository.saveAndFlush(u);
         if (req.tematicasIds() != null) {
-            for (Long tId : req.tematicasIds()) {
+            for (Long tId : req.tematicasIds().stream().distinct().toList()) {
                 Tematica t = tematicaRepository.findById(tId)
                         .orElseThrow(() -> new ResourceNotFoundException("Temática não encontrada: " + tId));
                 u.getPreferencias().add(new PreferenciaUsuario(u, t));
@@ -58,12 +60,12 @@ public class UsuarioService {
     }
 
     @Transactional
-    public EventoSalvoResponse salvarEvento(Long usuarioId, Long eventoId) {
+    public EventoSalvoResponse salvarEvento(String usuarioId, Long eventoId) {
         Usuario u = buscarEntidade(usuarioId);
         Evento e = eventoRepository.findById(eventoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado."));
 
-        EventoSalvo salvo = eventoSalvoRepository.findByUsuarioIdAndEventoId(usuarioId, eventoId)
+        EventoSalvo salvo = eventoSalvoRepository.findByUsuarioCpfAndEventoId(usuarioId, eventoId)
                 .orElseGet(() -> eventoSalvoRepository.save(new EventoSalvo(u, e)));
 
         Set<Long> prefs = extrairPreferenciasIds(u);
@@ -72,15 +74,16 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void removerEventoSalvo(Long usuarioId, Long eventoId) {
-        eventoSalvoRepository.findByUsuarioIdAndEventoId(usuarioId, eventoId)
+    public void removerEventoSalvo(String usuarioId, Long eventoId) {
+        eventoSalvoRepository.findByUsuarioCpfAndEventoId(usuarioId, eventoId)
                 .ifPresent(eventoSalvoRepository::delete);
     }
 
-    public List<EventoSalvoResponse> listarEventosSalvos(Long usuarioId) {
+    @Transactional(readOnly = true)
+    public List<EventoSalvoResponse> listarEventosSalvos(String usuarioId) {
         Usuario u = buscarEntidade(usuarioId);
         Set<Long> prefs = extrairPreferenciasIds(u);
-        List<EventoSalvo> salvos = eventoSalvoRepository.findByUsuarioIdOrderByDataSalvamentoDesc(usuarioId);
+        List<EventoSalvo> salvos = eventoSalvoRepository.findByUsuarioCpfOrderByDataSalvamentoDesc(usuarioId);
         Set<Long> salvosIds = salvos.stream().map(s -> s.getEvento().getId()).collect(Collectors.toSet());
 
         return salvos.stream()
@@ -91,7 +94,8 @@ public class UsuarioService {
                 .toList();
     }
 
-    public Set<Long> extrairPreferenciasIds(Long usuarioId) {
+    @Transactional(readOnly = true)
+    public Set<Long> extrairPreferenciasIds(String usuarioId) {
         if (usuarioId == null) return Set.of();
         return usuarioRepository.findById(usuarioId)
                 .map(this::extrairPreferenciasIds)
@@ -104,7 +108,7 @@ public class UsuarioService {
                 .collect(Collectors.toSet());
     }
 
-    private Usuario buscarEntidade(Long usuarioId) {
+    private Usuario buscarEntidade(String usuarioId) {
         return usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
     }

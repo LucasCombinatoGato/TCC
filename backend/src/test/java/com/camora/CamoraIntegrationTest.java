@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 class CamoraIntegrationTest {
 
     @Autowired
@@ -61,6 +61,12 @@ class CamoraIntegrationTest {
 
         AuthResponse auth = objectMapper.readValue(regRes.getResponse().getContentAsString(), AuthResponse.class);
 
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("teste.produtor@camora.com", "Senha123!", Role.ROLE_PRODUCER))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+
         EventoRequest eventoReq = new EventoRequest(
                 "Encontro Teste Camora",
                 "Descrição do evento de integração.",
@@ -96,5 +102,105 @@ class CamoraIntegrationTest {
         mockMvc.perform(get("/api/eventos/" + criado.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Encontro Teste Camora"));
+    }
+
+    @Test
+    void deveRegistrarOngUsuarioSalvarEventoENotificarAoCancelar() throws Exception {
+        RegistroOngRequest ongReq = new RegistroOngRequest(
+                "99.888.777/0001-66",
+                "ONG Acolher",
+                "Ações comunitárias",
+                "ong.acolher@camora.com",
+                "Senha123!",
+                new LocalDTO(null, "01001-000", "Praça", "da Sé", "Sé", "São Paulo", "SP", "10", null),
+                null,
+                null
+        );
+
+        MvcResult ongRes = mockMvc.perform(post("/api/auth/register/ong")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(ongReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value(Role.ROLE_ONG.name()))
+                .andReturn();
+        AuthResponse ongAuth = objectMapper.readValue(ongRes.getResponse().getContentAsString(), AuthResponse.class);
+
+        EventoRequest acaoReq = new EventoRequest(
+                "Mutirão Solidário",
+                "Ação aberta ao público.",
+                LocalDateTime.now().plusDays(10),
+                LocalDateTime.now().plusDays(10).plusHours(6),
+                "Livre",
+                false,
+                BigDecimal.ZERO,
+                null,
+                TipoAmbito.ACAO_SOCIAL,
+                StatusEvento.PUBLICADO,
+                3L,
+                new LocalDTO(null, "01001-000", "Praça", "da Sé", "Sé", "São Paulo", "SP", "10", null),
+                List.of(),
+                List.of(
+                        new TipoIngressoDTO(null, "Gratuito", "Acesso livre", BigDecimal.ZERO, 100, null, null),
+                        new TipoIngressoDTO(null, "Apoio VIP", "Com camiseta", new BigDecimal("50.00"), 20, null, null)
+                )
+        );
+
+        MvcResult evtRes = mockMvc.perform(post("/api/eventos")
+                        .header("Authorization", "Bearer " + ongAuth.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(acaoReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        EventoResponse acao = objectMapper.readValue(evtRes.getResponse().getContentAsString(), EventoResponse.class);
+
+        // Evento com opção gratuita não deve aparecer em gratuito=false
+        mockMvc.perform(get("/api/eventos").param("gratuito", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + acao.id() + ")]").isEmpty());
+
+        RegistroUsuarioRequest userReq = new RegistroUsuarioRequest(
+                "555.666.777-88",
+                "Maria Exploradora",
+                "maria.user@camora.com",
+                "Senha123!",
+                new LocalDTO(null, null, null, null, "Centro", "São Paulo", "SP", null, null),
+                List.of(3L, 3L)
+        );
+
+        MvcResult userRes = mockMvc.perform(post("/api/auth/register/usuario")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(userReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value(Role.ROLE_USER.name()))
+                .andReturn();
+        AuthResponse userAuth = objectMapper.readValue(userRes.getResponse().getContentAsString(), AuthResponse.class);
+
+        // Atualizar preferências com IDs repetidos não deve falhar
+        mockMvc.perform(put("/api/usuarios/me/preferencias")
+                        .header("Authorization", "Bearer " + userAuth.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new AtualizarPreferenciasRequest(List.of(1L, 3L, 1L)))))
+                .andExpect(status().isOk());
+
+        // Salvar evento
+        mockMvc.perform(post("/api/usuarios/me/eventos-salvos/" + acao.id())
+                        .header("Authorization", "Bearer " + userAuth.token()))
+                .andExpect(status().isCreated());
+
+        // Cancelar evento gera notificação
+        mockMvc.perform(patch("/api/eventos/" + acao.id() + "/cancelar")
+                        .header("Authorization", "Bearer " + ongAuth.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELADO"));
+
+        mockMvc.perform(get("/api/notificacoes")
+                        .header("Authorization", "Bearer " + userAuth.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eventoId").value(acao.id()));
+
+        // Token inválido não deve causar 500 em endpoint público
+        mockMvc.perform(get("/api/eventos")
+                        .header("Authorization", "Bearer token-invalido"))
+                .andExpect(status().isOk());
     }
 }

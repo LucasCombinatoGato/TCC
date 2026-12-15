@@ -12,9 +12,9 @@ import com.camora.model.*;
 import com.camora.repository.EventoRepository;
 import com.camora.repository.EventoSalvoRepository;
 import com.camora.repository.NotificacaoRepository;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,10 +65,10 @@ public class EventoService {
 
         Evento evento = new Evento();
         if (principal.getRole() == Role.ROLE_PRODUCER) {
-            evento.setProdutor(produtorService.buscarEntidade(principal.getId()));
+            evento.setProdutor(produtorService.buscarEntidade(principal.getNumericId()));
             evento.setTipoAmbito(req.tipoAmbito() != null ? req.tipoAmbito() : TipoAmbito.EVENTO);
         } else if (principal.getRole() == Role.ROLE_ONG) {
-            evento.setOng(ongService.buscarEntidade(principal.getId()));
+            evento.setOng(ongService.buscarEntidade(principal.getNumericId()));
             evento.setTipoAmbito(req.tipoAmbito() != null ? req.tipoAmbito() : TipoAmbito.ACAO_SOCIAL);
         } else {
             throw new ForbiddenException("Apenas produtores e ONGs podem criar eventos ou ações.");
@@ -88,6 +88,7 @@ public class EventoService {
         validarPropriedade(evento, principal);
 
         // Capturar estado anterior para detectar alterações relevantes (RF-15, RN-06, RN-17)
+        StatusEvento statusAnterior = evento.getStatus();
         String snapshotDataLocal = capturarAssinaturaRelevante(evento);
 
         preencherDadosEvento(evento, req);
@@ -101,7 +102,17 @@ public class EventoService {
         Evento atualizado = eventoRepository.save(evento);
 
         String novoSnapshot = capturarAssinaturaRelevante(atualizado);
-        if (!snapshotDataLocal.equals(novoSnapshot)) {
+        if (statusAnterior != StatusEvento.CANCELADO && atualizado.getStatus() == StatusEvento.CANCELADO) {
+            notificacaoService.notificarUsuariosEventoSalvo(
+                    atualizado,
+                    String.format("Atenção: o evento \"%s\" foi cancelado pelo organizador.", atualizado.getNome())
+            );
+        } else if (statusAnterior == StatusEvento.PUBLICADO && atualizado.getStatus() == StatusEvento.RASCUNHO) {
+            notificacaoService.notificarUsuariosEventoSalvo(
+                    atualizado,
+                    String.format("O evento \"%s\" foi temporariamente despublicado pelo organizador.", atualizado.getNome())
+            );
+        } else if (!snapshotDataLocal.equals(novoSnapshot)) {
             notificacaoService.notificarUsuariosEventoSalvo(
                     atualizado,
                     String.format("O evento \"%s\" teve alterações importantes de data, horário ou local. Confira os detalhes atualizados.", atualizado.getNome())
@@ -162,12 +173,13 @@ public class EventoService {
         eventoRepository.delete(evento);
     }
 
+    @Transactional(readOnly = true)
     public List<EventoResponse> listarMeusEventos(UserPrincipal principal) {
         List<Evento> eventos;
         if (principal.getRole() == Role.ROLE_PRODUCER) {
-            eventos = eventoRepository.findByProdutorIdOrderByDataCriacaoDesc(principal.getId());
+            eventos = eventoRepository.findByProdutorIdOrderByDataCriacaoDesc(principal.getNumericId());
         } else if (principal.getRole() == Role.ROLE_ONG) {
-            eventos = eventoRepository.findByOngIdOrderByDataCriacaoDesc(principal.getId());
+            eventos = eventoRepository.findByOngIdOrderByDataCriacaoDesc(principal.getNumericId());
         } else {
             throw new ForbiddenException("Perfil não possui eventos criados.");
         }
@@ -176,6 +188,7 @@ public class EventoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public EventoResponse buscarPorId(Long eventoId, UserPrincipal principal) {
         Evento evento = buscarEntidade(eventoId);
         if (evento.getStatus() != StatusEvento.PUBLICADO) {
@@ -188,6 +201,7 @@ public class EventoService {
         return mapper.toEventoResponse(evento, prefs, salvos);
     }
 
+    @Transactional(readOnly = true)
     public List<EventoResponse> listarPublicos(
             String q,
             Long tematicaId,
@@ -237,16 +251,34 @@ public class EventoService {
                 predicates.add(cb.equal(root.get("produtor").get("id"), produtorId));
             }
             if (Boolean.TRUE.equals(gratuito)) {
-                query.distinct(true);
-                Join<Evento, TipoIngresso> ingressoJoin = root.join("tiposIngresso", JoinType.LEFT);
-                predicates.add(cb.or(
-                        cb.isNull(ingressoJoin.get("id")),
-                        cb.equal(ingressoJoin.get("valor"), BigDecimal.ZERO)
-                ));
+                Subquery<Long> sqAny = query.subquery(Long.class);
+                Root<TipoIngresso> tAny = sqAny.from(TipoIngresso.class);
+                sqAny.select(tAny.get("id")).where(cb.equal(tAny.get("evento"), root));
+
+                Subquery<Long> sqFree = query.subquery(Long.class);
+                Root<TipoIngresso> tFree = sqFree.from(TipoIngresso.class);
+                sqFree.select(tFree.get("id")).where(
+                        cb.equal(tFree.get("evento"), root),
+                        cb.equal(tFree.get("valor"), BigDecimal.ZERO)
+                );
+
+                predicates.add(cb.or(cb.not(cb.exists(sqAny)), cb.exists(sqFree)));
             } else if (Boolean.FALSE.equals(gratuito)) {
-                query.distinct(true);
-                Join<Evento, TipoIngresso> ingressoJoin = root.join("tiposIngresso", JoinType.INNER);
-                predicates.add(cb.greaterThan(ingressoJoin.get("valor"), BigDecimal.ZERO));
+                Subquery<Long> sqPaid = query.subquery(Long.class);
+                Root<TipoIngresso> tPaid = sqPaid.from(TipoIngresso.class);
+                sqPaid.select(tPaid.get("id")).where(
+                        cb.equal(tPaid.get("evento"), root),
+                        cb.greaterThan(tPaid.get("valor"), BigDecimal.ZERO)
+                );
+
+                Subquery<Long> sqFree = query.subquery(Long.class);
+                Root<TipoIngresso> tFree = sqFree.from(TipoIngresso.class);
+                sqFree.select(tFree.get("id")).where(
+                        cb.equal(tFree.get("evento"), root),
+                        cb.equal(tFree.get("valor"), BigDecimal.ZERO)
+                );
+
+                predicates.add(cb.and(cb.exists(sqPaid), cb.not(cb.exists(sqFree))));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -341,22 +373,22 @@ public class EventoService {
     private boolean ehProprietario(Evento evento, UserPrincipal principal) {
         if (principal == null) return false;
         if (principal.getRole() == Role.ROLE_PRODUCER && evento.getProdutor() != null) {
-            return evento.getProdutor().getId().equals(principal.getId());
+            return evento.getProdutor().getId().equals(principal.getNumericId());
         }
         if (principal.getRole() == Role.ROLE_ONG && evento.getOng() != null) {
-            return evento.getOng().getId().equals(principal.getId());
+            return evento.getOng().getId().equals(principal.getNumericId());
         }
         return false;
     }
 
     private Set<Long> resolverPreferencias(UserPrincipal principal) {
         if (principal == null || principal.getRole() != Role.ROLE_USER) return Set.of();
-        return usuarioService.extrairPreferenciasIds(principal.getId());
+        return usuarioService.extrairPreferenciasIds(principal.getUsuarioCpf());
     }
 
     private Set<Long> resolverSalvos(UserPrincipal principal) {
         if (principal == null || principal.getRole() != Role.ROLE_USER) return Set.of();
-        return eventoSalvoRepository.findByUsuarioIdOrderByDataSalvamentoDesc(principal.getId())
+        return eventoSalvoRepository.findByUsuarioCpfOrderByDataSalvamentoDesc(principal.getUsuarioCpf())
                 .stream()
                 .map(s -> s.getEvento().getId())
                 .collect(Collectors.toSet());

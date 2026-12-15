@@ -60,7 +60,7 @@ export interface TipoIngressoDTO {
 
 export interface AuthResponse {
   token: string;
-  id: number;
+  id: string | number;
   nome: string;
   email: string;
   role: Role;
@@ -191,7 +191,6 @@ export interface OngUpdateRequest {
 }
 
 export interface UsuarioResponse {
-  id: number;
   cpf: string;
   nome: string;
   email: string;

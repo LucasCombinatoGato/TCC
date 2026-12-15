@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../models/notificacao.dart';
 
@@ -19,33 +18,14 @@ class NotificacaoController extends ChangeNotifier {
       return;
     }
 
-    final notificacao = notificacoes[index];
-
-    notificacoes[index] = Notificacao(
-      id: notificacao.id,
-      titulo: notificacao.titulo,
-      mensagem: notificacao.mensagem,
-      data: notificacao.data,
-      lida: true,
-      idUsuario: notificacao.idUsuario,
-      idEvento: notificacao.idEvento,
-    );
-
+    notificacoes[index] = notificacoes[index].copyWith(lida: true);
     notifyListeners();
   }
 
   void marcarTodasComoLidas() {
-    notificacoes = notificacoes.map((notificacao) {
-      return Notificacao(
-        id: notificacao.id,
-        titulo: notificacao.titulo,
-        mensagem: notificacao.mensagem,
-        data: notificacao.data,
-        lida: true,
-        idUsuario: notificacao.idUsuario,
-        idEvento: notificacao.idEvento,
-      );
-    }).toList();
+    notificacoes = notificacoes
+        .map((notificacao) => notificacao.copyWith(lida: true))
+        .toList();
 
     notifyListeners();
   }

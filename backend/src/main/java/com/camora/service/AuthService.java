@@ -68,46 +68,48 @@ public class AuthService {
 
         String token = jwtService.gerarToken(principal);
         IdentidadeVisualDTO iv = resolverIdentidadeConta(principal);
-        return new AuthResponse(token, principal.getId(), principal.getNome(), principal.getEmail(), principal.getRole(), iv);
+        return new AuthResponse(token, principal.getSubjectId(), principal.getNome(), principal.getEmail(), principal.getRole(), iv);
     }
 
     @Transactional
     public AuthResponse registrarUsuario(RegistroUsuarioRequest req) {
         String email = req.email().trim().toLowerCase();
+        String cpf = normalizarCpf(req.cpf());
         validarEmailUnicoGlobal(email);
-        if (usuarioRepository.existsByCpf(req.cpf().trim())) {
+        if (usuarioRepository.existsByCpf(cpf)) {
             throw new BusinessException("CPF já cadastrado.");
         }
 
         Usuario u = new Usuario();
-        u.setCpf(req.cpf().trim());
+        u.setCpf(cpf);
         u.setNome(req.nome().trim());
         u.setEmail(email);
         u.setSenha(passwordEncoder.encode(req.senha()));
         u.setLocal(mapper.toLocalEntity(req.local(), null));
 
         if (req.tematicasPreferidasIds() != null) {
-            for (Long tematicaId : req.tematicasPreferidasIds()) {
+            for (Long tematicaId : req.tematicasPreferidasIds().stream().distinct().toList()) {
                 tematicaRepository.findById(tematicaId)
                         .ifPresent(t -> u.getPreferencias().add(new PreferenciaUsuario(u, t)));
             }
         }
 
         Usuario salvo = usuarioRepository.save(u);
-        UserPrincipal principal = new UserPrincipal(salvo.getId(), salvo.getNome(), salvo.getEmail(), salvo.getSenha(), Role.ROLE_USER);
-        return new AuthResponse(jwtService.gerarToken(principal), salvo.getId(), salvo.getNome(), salvo.getEmail(), Role.ROLE_USER, null);
+        UserPrincipal principal = UserPrincipal.forUsuario(salvo.getCpf(), salvo.getNome(), salvo.getEmail(), salvo.getSenha());
+        return new AuthResponse(jwtService.gerarToken(principal), salvo.getCpf(), salvo.getNome(), salvo.getEmail(), Role.ROLE_USER, null);
     }
 
     @Transactional
     public AuthResponse registrarProdutor(RegistroProdutorRequest req) {
         String email = req.email().trim().toLowerCase();
+        String cnpj = normalizarCnpj(req.cnpj());
         validarEmailUnicoGlobal(email);
-        if (produtorRepository.existsByCnpj(req.cnpj().trim())) {
+        if (produtorRepository.existsByCnpj(cnpj)) {
             throw new BusinessException("CNPJ já cadastrado para outro produtor.");
         }
 
         Produtor p = new Produtor();
-        p.setCnpj(req.cnpj().trim());
+        p.setCnpj(cnpj);
         p.setNomeEmpresa(req.nomeEmpresa().trim());
         p.setEmail(email);
         p.setSenha(passwordEncoder.encode(req.senha()));
@@ -116,20 +118,21 @@ public class AuthService {
         p.setIdentidadeVisual(mapper.toIdentidadeVisualEntity(req.identidadeVisual(), IdentidadeVisual.padrao()));
 
         Produtor salvo = produtorRepository.save(p);
-        UserPrincipal principal = new UserPrincipal(salvo.getId(), salvo.getNomeEmpresa(), salvo.getEmail(), salvo.getSenha(), Role.ROLE_PRODUCER);
+        UserPrincipal principal = UserPrincipal.forProdutor(salvo.getId(), salvo.getNomeEmpresa(), salvo.getEmail(), salvo.getSenha());
         return new AuthResponse(jwtService.gerarToken(principal), salvo.getId(), salvo.getNomeEmpresa(), salvo.getEmail(), Role.ROLE_PRODUCER, mapper.toIdentidadeVisualDTO(salvo.getIdentidadeVisual()));
     }
 
     @Transactional
     public AuthResponse registrarOng(RegistroOngRequest req) {
         String email = req.email().trim().toLowerCase();
+        String cnpj = normalizarCnpj(req.cnpj());
         validarEmailUnicoGlobal(email);
-        if (ongRepository.existsByCnpj(req.cnpj().trim())) {
+        if (ongRepository.existsByCnpj(cnpj)) {
             throw new BusinessException("CNPJ já cadastrado para outra ONG.");
         }
 
         Ong o = new Ong();
-        o.setCnpj(req.cnpj().trim());
+        o.setCnpj(cnpj);
         o.setNome(req.nome().trim());
         o.setDescricao(req.descricao());
         o.setEmail(email);
@@ -139,8 +142,24 @@ public class AuthService {
         o.setIdentidadeVisual(mapper.toIdentidadeVisualEntity(req.identidadeVisual(), IdentidadeVisual.padrao()));
 
         Ong salva = ongRepository.save(o);
-        UserPrincipal principal = new UserPrincipal(salva.getId(), salva.getNome(), salva.getEmail(), salva.getSenha(), Role.ROLE_ONG);
+        UserPrincipal principal = UserPrincipal.forOng(salva.getId(), salva.getNome(), salva.getEmail(), salva.getSenha());
         return new AuthResponse(jwtService.gerarToken(principal), salva.getId(), salva.getNome(), salva.getEmail(), Role.ROLE_ONG, mapper.toIdentidadeVisualDTO(salva.getIdentidadeVisual()));
+    }
+
+    private String normalizarCpf(String cpf) {
+        String digitos = cpf == null ? "" : cpf.replaceAll("\\D", "");
+        if (digitos.length() != 11) {
+            throw new BusinessException("CPF deve conter 11 dígitos numéricos.");
+        }
+        return digitos;
+    }
+
+    private String normalizarCnpj(String cnpj) {
+        String digitos = cnpj == null ? "" : cnpj.replaceAll("\\D", "");
+        if (digitos.length() != 14) {
+            throw new BusinessException("CNPJ deve conter 14 dígitos numéricos.");
+        }
+        return digitos;
     }
 
     private void validarEmailUnicoGlobal(String email) {
@@ -153,10 +172,10 @@ public class AuthService {
 
     private IdentidadeVisualDTO resolverIdentidadeConta(UserPrincipal principal) {
         return switch (principal.getRole()) {
-            case ROLE_PRODUCER -> produtorRepository.findById(principal.getId())
+            case ROLE_PRODUCER -> produtorRepository.findById(principal.getNumericId())
                     .map(p -> mapper.toIdentidadeVisualDTO(p.getIdentidadeVisual()))
                     .orElse(null);
-            case ROLE_ONG -> ongRepository.findById(principal.getId())
+            case ROLE_ONG -> ongRepository.findById(principal.getNumericId())
                     .map(o -> mapper.toIdentidadeVisualDTO(o.getIdentidadeVisual()))
                     .orElse(null);
             default -> null;

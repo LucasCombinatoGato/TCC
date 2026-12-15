@@ -108,7 +108,7 @@ public class MapperService {
                 u.getPreferencias().stream()
                         .map(p -> toTematicaDTO(p.getTematica()))
                         .toList();
-        return new UsuarioResponse(u.getId(), u.getCpf(), u.getNome(), u.getEmail(), toLocalDTO(u.getLocal()), prefs);
+        return new UsuarioResponse(u.getCpf(), u.getNome(), u.getEmail(), toLocalDTO(u.getLocal()), prefs);
     }
 
     public ProdutorResponse toProdutorResponse(Produtor p) {

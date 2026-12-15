@@ -11,6 +11,7 @@ import { AuthService } from '../../services/auth.service';
 import { TematicaService } from '../../services/tematica.service';
 import { ToastService } from '../../services/toast.service';
 import { ThemeService } from '../../services/theme.service';
+import { extractErrorMessage } from '../../utils/http-error.util';
 
 type TipoCadastro = 'PRODUTOR' | 'ONG' | 'USUARIO';
 
@@ -145,6 +146,6 @@ export class CadastroPage implements OnInit {
 
   private tratarErro(err: any): void {
     this.loading.set(false);
-    this.toast.error(err?.error?.mensagem || 'Não foi possível concluir o cadastro.');
+    this.toast.error(extractErrorMessage(err, 'Não foi possível concluir o cadastro.'));
   }
 }

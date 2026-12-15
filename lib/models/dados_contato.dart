@@ -1,14 +1,15 @@
-
 class DadosContato {
   final int? id;
-  final String email;
+  final String? email;
   final String? telefone;
+  final String? redesSociais;
   final String? site;
 
   DadosContato({
     this.id,
-    required this.email,
+    this.email,
     this.telefone,
+    this.redesSociais,
     this.site,
   });
 
@@ -17,16 +18,18 @@ class DadosContato {
       'id': id,
       'email': email,
       'telefone': telefone,
+      'redesSociais': redesSociais,
       'site': site,
     };
   }
 
   factory DadosContato.fromJson(Map<String, dynamic> json) {
     return DadosContato(
-      id: json['id'],
-      email: json['email'] ?? '',
-      telefone: json['telefone'],
-      site: json['site'],
+      id: (json['id'] as num?)?.toInt(),
+      email: json['email']?.toString(),
+      telefone: json['telefone']?.toString(),
+      redesSociais: json['redesSociais']?.toString(),
+      site: json['site']?.toString(),
     );
   }
 }

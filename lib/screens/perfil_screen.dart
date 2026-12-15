@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../utils/constants.dart';
@@ -11,7 +10,6 @@ class PerfilScreen extends StatelessWidget {
 
   void editarDadosPessoais(BuildContext context) {
     final usuario = AppState.instance.usuarioLogado;
-
     if (usuario == null) return;
 
     final nomeController = TextEditingController(text: usuario.nome);
@@ -49,15 +47,12 @@ class PerfilScreen extends StatelessWidget {
 
                 if (nome.isEmpty || email.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Preencha todos os campos.'),
-                    ),
+                    const SnackBar(content: Text('Preencha todos os campos.')),
                   );
                   return;
                 }
 
-                AppState.instance.atualizarUsuario(nome, email);
-
+                AppState.instance.atualizarUsuarioLocal(nome, email);
                 Navigator.pop(dialogContext);
               },
               child: const Text('Salvar'),
@@ -65,34 +60,28 @@ class PerfilScreen extends StatelessWidget {
           ],
         );
       },
-    );
+    ).whenComplete(() {
+      nomeController.dispose();
+      emailController.dispose();
+    });
   }
 
   Future<void> editarLocalizacao(BuildContext context) async {
     final usuario = AppState.instance.usuarioLogado;
-
     if (usuario == null) return;
 
     final service = LocalidadeService();
-
     List<Map<String, dynamic>> estados = [];
     List<Map<String, dynamic>> cidades = [];
-
     String? estadoSelecionado;
     String? cidadeSelecionada;
-
-    final bairroController =
-        TextEditingController(text: usuario.bairro ?? '');
-
-    bool carregandoEstados = true;
+    final bairroController = TextEditingController(text: usuario.bairro ?? '');
     bool carregandoCidades = false;
     String? erro;
 
     try {
       estados = await service.buscarEstados();
-
       final estadoAtual = usuario.estado?.trim();
-
       if (estadoAtual != null && estadoAtual.isNotEmpty) {
         final encontrado = estados.where(
           (estado) =>
@@ -101,21 +90,16 @@ class PerfilScreen extends StatelessWidget {
               estado['nome'].toString().toLowerCase() ==
                   estadoAtual.toLowerCase(),
         );
-
         if (encontrado.isNotEmpty) {
           estadoSelecionado = encontrado.first['sigla'];
-
           cidades = await service.buscarCidades(estadoSelecionado!);
-
           final cidadeAtual = usuario.cidade?.trim();
-
           if (cidadeAtual != null && cidadeAtual.isNotEmpty) {
             final cidadeEncontrada = cidades.where(
               (cidade) =>
                   cidade['nome'].toString().toLowerCase() ==
                   cidadeAtual.toLowerCase(),
             );
-
             if (cidadeEncontrada.isNotEmpty) {
               cidadeSelecionada = cidadeEncontrada.first['nome'];
             }
@@ -126,9 +110,10 @@ class PerfilScreen extends StatelessWidget {
       erro = 'Não foi possível carregar a localização.';
     }
 
-    carregandoEstados = false;
-
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      bairroController.dispose();
+      return;
+    }
 
     showDialog(
       context: context,
@@ -144,71 +129,49 @@ class PerfilScreen extends StatelessWidget {
                     if (erro != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 15),
-                        child: Text(
-                          erro!,
-                          style: const TextStyle(color: Colors.red),
-                        ),
+                        child: Text(erro!, style: const TextStyle(color: Colors.red)),
                       ),
-
-                    if (carregandoEstados)
-                      const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: CircularProgressIndicator(),
-                      )
-                    else
-                      DropdownButtonFormField<String>(
-                        value: estadoSelecionado,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Estado',
-                        ),
-                        items: estados.map((estado) {
-                          return DropdownMenuItem<String>(
-                            value: estado['sigla'].toString(),
-                            child: Text(
-                              '${estado['sigla']} - ${estado['nome']}',
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (valor) async {
-                          if (valor == null) return;
-
+                    DropdownButtonFormField<String>(
+                      initialValue: estadoSelecionado,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Estado'),
+                      items: estados.map((estado) {
+                        return DropdownMenuItem<String>(
+                          value: estado['sigla'].toString(),
+                          child: Text('${estado['sigla']} - ${estado['nome']}'),
+                        );
+                      }).toList(),
+                      onChanged: (valor) async {
+                        if (valor == null) return;
+                        setDialogState(() {
+                          estadoSelecionado = valor;
+                          cidadeSelecionada = null;
+                          cidades = [];
+                          carregandoCidades = true;
+                        });
+                        try {
+                          final resultado = await service.buscarCidades(valor);
                           setDialogState(() {
-                            estadoSelecionado = valor;
-                            cidadeSelecionada = null;
-                            cidades = [];
-                            carregandoCidades = true;
+                            cidades = resultado;
+                            carregandoCidades = false;
+                            erro = null;
                           });
-
-                          try {
-                            final resultado =
-                                await service.buscarCidades(valor);
-
-                            setDialogState(() {
-                              cidades = resultado;
-                              carregandoCidades = false;
-                              erro = null;
-                            });
-                          } catch (e) {
-                            setDialogState(() {
-                              carregandoCidades = false;
-                              erro = 'Erro ao carregar cidades.';
-                            });
-                          }
-                        },
-                      ),
-
+                        } catch (e) {
+                          setDialogState(() {
+                            carregandoCidades = false;
+                            erro = 'Erro ao carregar cidades.';
+                          });
+                        }
+                      },
+                    ),
                     const SizedBox(height: 15),
-
                     if (carregandoCidades)
                       const CircularProgressIndicator()
                     else
                       DropdownButtonFormField<String>(
-                        value: cidadeSelecionada,
+                        initialValue: cidadeSelecionada,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Cidade',
-                        ),
+                        decoration: const InputDecoration(labelText: 'Cidade'),
                         items: cidades.map((cidade) {
                           return DropdownMenuItem<String>(
                             value: cidade['nome'].toString(),
@@ -218,14 +181,10 @@ class PerfilScreen extends StatelessWidget {
                         onChanged: estadoSelecionado == null
                             ? null
                             : (valor) {
-                                setDialogState(() {
-                                  cidadeSelecionada = valor;
-                                });
+                                setDialogState(() => cidadeSelecionada = valor);
                               },
                       ),
-
                     const SizedBox(height: 15),
-
                     TextField(
                       controller: bairroController,
                       decoration: const InputDecoration(
@@ -238,29 +197,23 @@ class PerfilScreen extends StatelessWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Cancelar'),
                 ),
                 ElevatedButton(
-                  onPressed: estadoSelecionado == null ||
-                          cidadeSelecionada == null
+                  onPressed: estadoSelecionado == null || cidadeSelecionada == null
                       ? null
                       : () {
                           final estado = estados.firstWhere(
-                            (item) =>
-                                item['sigla'] == estadoSelecionado,
+                            (item) => item['sigla'] == estadoSelecionado,
                           );
-
-                          AppState.instance.atualizarUsuario(
+                          AppState.instance.atualizarUsuarioLocal(
                             usuario.nome,
                             usuario.email,
                             estado: estado['sigla'].toString(),
                             cidade: cidadeSelecionada!,
                             bairro: bairroController.text.trim(),
                           );
-
                           Navigator.pop(dialogContext);
                         },
                   child: const Text('Salvar'),
@@ -270,13 +223,14 @@ class PerfilScreen extends StatelessWidget {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      bairroController.dispose();
+    });
   }
 
   void editarPreferencias(BuildContext context) {
     final appState = AppState.instance;
     final tematicas = appState.tematicas;
-
     final selecionadas = List<int>.from(appState.preferencias);
 
     showDialog(
@@ -296,14 +250,9 @@ class PerfilScreen extends StatelessWidget {
                         'Escolha as temáticas dos eventos que mais gosta.',
                       ),
                       const SizedBox(height: 15),
-
                       ...tematicas.map((tematica) {
                         final id = tematica.id;
-
-                        if (id == null) {
-                          return const SizedBox.shrink();
-                        }
-
+                        if (id == null) return const SizedBox.shrink();
                         return CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           activeColor: AppColors.primary,
@@ -326,35 +275,26 @@ class PerfilScreen extends StatelessWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
+                  onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Cancelar'),
                 ),
                 ElevatedButton(
-                  onPressed: () {
-                    final atuais =
-                        List<int>.from(appState.preferencias);
-
-                    for (final id in atuais) {
-                      if (!selecionadas.contains(id)) {
-                        appState.alternarPreferencia(id);
+                  onPressed: () async {
+                    try {
+                      await appState.salvarPreferencias(selecionadas);
+                      if (dialogContext.mounted) Navigator.pop(dialogContext);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Preferências salvas.')),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.toString())),
+                        );
                       }
                     }
-
-                    for (final id in selecionadas) {
-                      if (!appState.preferencias.contains(id)) {
-                        appState.alternarPreferencia(id);
-                      }
-                    }
-
-                    Navigator.pop(dialogContext);
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Preferências salvas.'),
-                      ),
-                    );
                   },
                   child: const Text('Salvar'),
                 ),
@@ -368,137 +308,111 @@ class PerfilScreen extends StatelessWidget {
 
   void sair(BuildContext context) {
     AppState.instance.logout();
-
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.login,
-      (_) => false,
-    );
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final usuario = AppState.instance.usuarioLogado;
+    return AnimatedBuilder(
+      animation: AppState.instance,
+      builder: (context, _) {
+        final usuario = AppState.instance.usuarioLogado;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        title: const Text(
-          'Meu perfil',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 20),
-
-            Container(
-              width: 120,
-              height: 120,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary,
-                    AppColors.secondary,
-                  ],
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_rounded,
-                color: Colors.white,
-                size: 65,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Text(
-              usuario?.nome ?? 'Meu perfil',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.background,
+            elevation: 0,
+            title: const Text(
+              'Meu perfil',
+              style: TextStyle(
                 color: AppColors.primary,
+                fontWeight: FontWeight.bold,
               ),
             ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              usuario?.email ?? '',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 15,
-                color: AppColors.text,
-              ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 20),
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.primary, AppColors.secondary],
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: Colors.white,
+                    size: 65,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  usuario?.nome ?? 'Meu perfil',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  usuario?.email ?? '',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 15, color: AppColors.text),
+                ),
+                const SizedBox(height: 35),
+                _PerfilItem(
+                  icon: Icons.person_outline,
+                  titulo: 'Dados pessoais',
+                  subtitulo: 'Nome e informações da conta',
+                  onTap: () => editarDadosPessoais(context),
+                ),
+                _PerfilItem(
+                  icon: Icons.location_on_outlined,
+                  titulo: 'Localização',
+                  subtitulo: 'Estado, cidade e bairro',
+                  onTap: () => editarLocalizacao(context),
+                ),
+                _PerfilItem(
+                  icon: Icons.favorite_outline,
+                  titulo: 'Eventos salvos',
+                  subtitulo: 'Confira seus eventos favoritos',
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.eventosSalvos),
+                ),
+                _PerfilItem(
+                  icon: Icons.notifications_none_rounded,
+                  titulo: 'Notificações',
+                  subtitulo: 'Confira suas notificações',
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.notificacoes),
+                ),
+                _PerfilItem(
+                  icon: Icons.settings_outlined,
+                  titulo: 'Preferências',
+                  subtitulo: 'Personalize sua experiência',
+                  onTap: () => editarPreferencias(context),
+                ),
+                _PerfilItem(
+                  icon: Icons.logout_rounded,
+                  titulo: 'Sair da conta',
+                  subtitulo: 'Encerrar sua sessão',
+                  onTap: () => sair(context),
+                  cor: AppColors.pink,
+                ),
+              ],
             ),
-
-            const SizedBox(height: 35),
-
-            _PerfilItem(
-              icon: Icons.person_outline,
-              titulo: 'Dados pessoais',
-              subtitulo: 'Nome e informações da conta',
-              onTap: () => editarDadosPessoais(context),
-            ),
-
-            _PerfilItem(
-              icon: Icons.location_on_outlined,
-              titulo: 'Localização',
-              subtitulo: 'Estado, cidade e bairro',
-              onTap: () => editarLocalizacao(context),
-            ),
-
-            _PerfilItem(
-              icon: Icons.favorite_outline,
-              titulo: 'Eventos salvos',
-              subtitulo: 'Confira seus eventos favoritos',
-              onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRoutes.eventosSalvos,
-                );
-              },
-            ),
-
-            _PerfilItem(
-              icon: Icons.notifications_none_rounded,
-              titulo: 'Notificações',
-              subtitulo: 'Confira suas notificações',
-              onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRoutes.notificacoes,
-                );
-              },
-            ),
-
-            _PerfilItem(
-              icon: Icons.settings_outlined,
-              titulo: 'Preferências',
-              subtitulo: 'Personalize sua experiência',
-              onTap: () => editarPreferencias(context),
-            ),
-
-            _PerfilItem(
-              icon: Icons.logout_rounded,
-              titulo: 'Sair da conta',
-              subtitulo: 'Encerrar sua sessão',
-              onTap: () => sair(context),
-              cor: AppColors.pink,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -537,18 +451,12 @@ class _PerfilItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: corItem.withOpacity(0.10),
+                color: corItem.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                icon,
-                color: corItem,
-                size: 25,
-              ),
+              child: Icon(icon, color: corItem, size: 25),
             ),
-
             const SizedBox(width: 15),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,25 +469,15 @@ class _PerfilItem extends StatelessWidget {
                       color: corItem,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
                     subtitulo,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.text,
-                    ),
+                    style: const TextStyle(fontSize: 13, color: AppColors.text),
                   ),
                 ],
               ),
             ),
-
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: corItem,
-            ),
+            Icon(Icons.arrow_forward_ios_rounded, size: 16, color: corItem),
           ],
         ),
       ),

@@ -37,6 +37,11 @@ class CustomBottomNavigationBar extends StatelessWidget {
           label: 'Explorar',
         ),
         BottomNavigationBarItem(
+          icon: Icon(Icons.volunteer_activism_outlined),
+          activeIcon: Icon(Icons.volunteer_activism),
+          label: 'ONGs',
+        ),
+        BottomNavigationBarItem(
           icon: Icon(Icons.favorite_outline),
           activeIcon: Icon(Icons.favorite),
           label: 'Salvos',

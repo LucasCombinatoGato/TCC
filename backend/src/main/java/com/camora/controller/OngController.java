@@ -7,6 +7,7 @@ import com.camora.dto.OngUpdateRequest;
 import com.camora.service.OngService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,7 +42,7 @@ public class OngController {
     @PreAuthorize("hasRole('ONG')")
     @Operation(summary = "Obtém o perfil da ONG autenticada")
     public ResponseEntity<OngResponse> meuPerfil(@AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(ongService.buscarPorId(principal.getId()));
+        return ResponseEntity.ok(ongService.buscarPorId(principal.getNumericId()));
     }
 
     @PutMapping("/me")
@@ -49,8 +50,8 @@ public class OngController {
     @Operation(summary = "Atualiza dados do perfil da ONG autenticada")
     public ResponseEntity<OngResponse> atualizarMeuPerfil(
             @AuthenticationPrincipal UserPrincipal principal,
-            @RequestBody OngUpdateRequest request) {
-        return ResponseEntity.ok(ongService.atualizarPerfil(principal.getId(), request));
+            @Valid @RequestBody OngUpdateRequest request) {
+        return ResponseEntity.ok(ongService.atualizarPerfil(principal.getNumericId(), request));
     }
 
     @PutMapping("/me/identidade-visual")
@@ -59,7 +60,7 @@ public class OngController {
     public ResponseEntity<IdentidadeVisualDTO> atualizarIdentidadeVisual(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody IdentidadeVisualDTO dto) {
-        return ResponseEntity.ok(ongService.atualizarIdentidadeVisual(principal.getId(), dto));
+        return ResponseEntity.ok(ongService.atualizarIdentidadeVisual(principal.getNumericId(), dto));
     }
 
     @PostMapping("/me/identidade-visual/padrao")
@@ -67,6 +68,6 @@ public class OngController {
     @Operation(summary = "Restaura a identidade visual padrão da plataforma Camora")
     public ResponseEntity<IdentidadeVisualDTO> restaurarIdentidadePadrao(
             @AuthenticationPrincipal UserPrincipal principal) {
-        return ResponseEntity.ok(ongService.restaurarIdentidadePadrao(principal.getId()));
+        return ResponseEntity.ok(ongService.restaurarIdentidadePadrao(principal.getNumericId()));
     }
 }

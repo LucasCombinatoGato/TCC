@@ -1,9 +1,11 @@
 package com.camora.dto;
 
+import jakarta.validation.Valid;
+
 public record OngUpdateRequest(
     String nome,
     String descricao,
-    LocalDTO local,
+    @Valid LocalDTO local,
     DadosContatoDTO dadosContato,
     IdentidadeVisualDTO identidadeVisual
 ) {}

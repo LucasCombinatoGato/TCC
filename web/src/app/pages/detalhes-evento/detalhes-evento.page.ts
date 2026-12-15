@@ -7,6 +7,7 @@ import { UsuarioService } from '../../services/usuario.service';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastService } from '../../services/toast.service';
+import { extractErrorMessage } from '../../utils/http-error.util';
 
 @Component({
   selector: 'app-detalhes-evento-page',
@@ -59,14 +60,16 @@ export class DetalhesEventoPage implements OnInit, OnDestroy {
         next: () => {
           this.evento.set({ ...ev, salvoPeloUsuario: false });
           this.toast.show('Evento removido dos salvos.', 'info');
-        }
+        },
+        error: err => this.toast.error(extractErrorMessage(err, 'Erro ao remover evento dos salvos.'))
       });
     } else {
       this.usuarioService.salvarEvento(ev.id).subscribe({
         next: () => {
           this.evento.set({ ...ev, salvoPeloUsuario: true });
           this.toast.success('Evento salvo para acompanhamento!');
-        }
+        },
+        error: err => this.toast.error(extractErrorMessage(err, 'Erro ao salvar evento.'))
       });
     }
   }

@@ -1,44 +1,48 @@
+import 'local.dart';
+import 'tematica.dart';
 
 class Usuario {
-  final int? id;
+  final String cpf;
   final String nome;
   final String email;
-  final String? senha;
-  final String? estado;
-  final String? cidade;
-  final String? bairro;
+  final Local? local;
+  final List<Tematica> preferencias;
 
   Usuario({
-    this.id,
+    required this.cpf,
     required this.nome,
     required this.email,
-    this.senha,
-    this.estado,
-    this.cidade,
-    this.bairro,
+    this.local,
+    this.preferencias = const [],
   });
+
+  String? get estado => local?.uf;
+  String? get cidade => local?.cidade;
+  String? get bairro => local?.bairro;
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      'cpf': cpf,
       'nome': nome,
       'email': email,
-      'senha': senha,
-      'estado': estado,
-      'cidade': cidade,
-      'bairro': bairro,
+      'local': local?.toJson(),
+      'preferencias': preferencias.map((p) => p.toJson()).toList(),
     };
   }
 
   factory Usuario.fromJson(Map<String, dynamic> json) {
+    final rawPrefs = json['preferencias'] as List<dynamic>? ?? [];
     return Usuario(
-      id: json['id'],
-      nome: json['nome'] ?? '',
-      email: json['email'] ?? '',
-      senha: json['senha'],
-      estado: json['estado'],
-      cidade: json['cidade'],
-      bairro: json['bairro'],
+      cpf: json['cpf']?.toString() ?? '',
+      nome: json['nome']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      local: json['local'] is Map<String, dynamic>
+          ? Local.fromJson(json['local'] as Map<String, dynamic>)
+          : null,
+      preferencias: rawPrefs
+          .whereType<Map<String, dynamic>>()
+          .map(Tematica.fromJson)
+          .toList(),
     );
   }
 }

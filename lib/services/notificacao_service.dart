@@ -1,21 +1,43 @@
-import 'api_service.dart';
+import 'package:http/http.dart' as http;
 import '../models/notificacao.dart';
+import 'api_service.dart';
 
 class NotificacaoService {
-  final String baseUrl = ApiService.baseUrl;
-
-  Future<List<Notificacao>> buscarNotificacoes(int idUsuario) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Busca de notificações ainda não implementada.');
+  Future<List<Notificacao>> buscarNotificacoes(String token) async {
+    final response = await http.get(
+      Uri.parse('${ApiService.url}/notificacoes'),
+      headers: ApiService.headers(token: token),
+    );
+    final data = ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao carregar notificações.',
+    ) as List<dynamic>;
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(Notificacao.fromJson)
+        .toList();
   }
 
-  Future<bool> marcarComoLida(int idNotificacao) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Atualização de notificação ainda não implementada.');
+  Future<Notificacao> marcarComoLida(String token, int idNotificacao) async {
+    final response = await http.patch(
+      Uri.parse('${ApiService.url}/notificacoes/$idNotificacao/lida'),
+      headers: ApiService.headers(token: token),
+    );
+    final data = ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao atualizar notificação.',
+    ) as Map<String, dynamic>;
+    return Notificacao.fromJson(data);
   }
 
-  Future<bool> marcarTodasComoLidas(int idUsuario) async {
-    // Implementar quando a API estiver pronta.
-    throw UnimplementedError('Atualização das notificações ainda não implementada.');
+  Future<void> marcarTodasComoLidas(String token) async {
+    final response = await http.patch(
+      Uri.parse('${ApiService.url}/notificacoes/ler-todas'),
+      headers: ApiService.headers(token: token),
+    );
+    ApiService.decodeResponse(
+      response,
+      fallbackError: 'Erro ao marcar notificações como lidas.',
+    );
   }
 }
